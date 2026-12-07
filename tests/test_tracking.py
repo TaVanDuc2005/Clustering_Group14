@@ -1,0 +1,86 @@
+"""Kiểm thử src/tracking.py ở chế độ không cần mạng / không cần wandb (K04)."""
+import json
+import os
+import sys
+import tempfile
+import warnings
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+import metrics as M  # noqa: E402
+import tracking as T  # noqa: E402
+
+
+def test_run_name_convention():
+    assert T.make_run_name("notebooks/01_synthetic.py", "FLAME", "Torque", 0) == "01_synthetic__flame__torque__s0"
+    assert T.make_run_name("03_ablation", "Multi objective 1", "tc no-halo", 3) == (
+        "03_ablation__multi-objective-1__tc-no-halo__s3"
+    )
+
+
+def test_set_seed_reproducible():
+    T.set_seed(123)
+    a = np.random.rand(3)
+    T.set_seed(123)
+    assert np.array_equal(a, np.random.rand(3))
+
+
+def test_disabled_run_writes_local_json():
+    with tempfile.TemporaryDirectory() as d:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            tr = T.init_run(
+                notebook="01_synthetic", dataset="blobs", method="torque", seed=7,
+                params={"policy": "literal"}, mode="disabled", local_dir=d,
+            )
+        assert not tr.is_wandb
+        y = np.array([0, 0, 1, 1])
+        X = np.array([[0.0, 0], [0, 1], [5, 5], [5, 6]])
+        with tr.timed():
+            scores = M.evaluate(X, y, y)
+        out = tr.log_evaluation(scores)
+        tr.log({"loss": np.float64(0.5)}, step=1)
+        tr.log_table("t", ["a", "b"], [[1, np.int64(2)]])
+        path = tr.finish()
+        assert tr.finish() is None  # gọi lần hai không ghi lại
+        assert os.path.basename(path) == "01_synthetic__blobs__torque__s7.json"
+        data = json.load(open(path, encoding="utf-8"))
+        assert data["config"]["seed"] == 7 and data["config"]["params"] == {"policy": "literal"}
+        assert out["ext/acc"] == 1.0 and data["summary"]["ext/nmi"] == 1.0
+        assert "runtime_sec" in data["summary"] and data["history"][0]["loss"] == 0.5
+        assert data["tables"]["t"]["rows"] == [[1, 2]]
+
+
+def test_missing_wandb_falls_back_to_local():
+    # môi trường kiểm thử không cài wandb: phải chỉ cảnh báo, không lỗi
+    try:
+        import wandb  # noqa: F401
+        return  # đã cài wandb thì bỏ qua (tránh tạo run thật)
+    except ImportError:
+        pass
+    with tempfile.TemporaryDirectory() as d, warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        tr = T.init_run(notebook="n", dataset="d", method="m", mode="online", local_dir=d)
+        assert not tr.is_wandb and any("wandb" in str(x.message) for x in w)
+
+
+def test_invalid_mode_rejected():
+    try:
+        T.init_run(notebook="n", dataset="d", method="m", mode="bogus", local_dir=None)
+    except ValueError:
+        return
+    raise AssertionError("cần ném ValueError")
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print("PASS", name)
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print("FAIL", name, repr(e))
+    sys.exit(1 if fails else 0)
