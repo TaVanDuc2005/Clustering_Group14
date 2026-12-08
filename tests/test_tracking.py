@@ -8,7 +8,6 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-import metrics as M  # noqa: E402
 import tracking as T  # noqa: E402
 
 
@@ -35,17 +34,17 @@ def test_disabled_run_writes_local_json():
                 params={"policy": "literal"}, mode="disabled", local_dir=d,
             )
         assert not tr.is_wandb
-        y = np.array([0, 0, 1, 1])
-        X = np.array([[0.0, 0], [0, 1], [5, 5], [5, 6]])
         with tr.timed():
-            scores = M.evaluate(X, y, y)
+            scores = {"acc": 1.0, "nmi": 1.0}
         out = tr.log_evaluation(scores)
         tr.log({"loss": np.float64(0.5)}, step=1)
         tr.log_table("t", ["a", "b"], [[1, np.int64(2)]])
         path = tr.finish()
         assert tr.finish() is None  # gọi lần hai không ghi lại
+        assert path is not None
         assert os.path.basename(path) == "01_synthetic__blobs__torque__s7.json"
-        data = json.load(open(path, encoding="utf-8"))
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
         assert data["config"]["seed"] == 7 and data["config"]["params"] == {"policy": "literal"}
         assert out["ext/acc"] == 1.0 and data["summary"]["ext/nmi"] == 1.0
         assert "runtime_sec" in data["summary"] and data["history"][0]["loss"] == 0.5

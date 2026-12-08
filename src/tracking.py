@@ -24,7 +24,9 @@ code vẫn chạy bình thường và chỉ ghi file JSON cục bộ trong ``res
 Mỗi run luôn có bản JSON cục bộ (dùng để dựng results/compare.csv khi cần).
 
 ``wandb login`` do từng người tự thực hiện (mỗi người một key); không bao giờ
-commit key vào repo. Project/entity đặt qua WANDB_PROJECT / WANDB_ENTITY.
+commit key vào repo. Project/entity mặc định của nhóm đặt qua
+``DEFAULT_PROJECT`` / ``DEFAULT_ENTITY`` hoặc ghi đè qua ``WANDB_PROJECT`` /
+``WANDB_ENTITY`` hoặc đối số của ``init_run``.
 """
 from __future__ import annotations
 
@@ -40,7 +42,8 @@ from contextlib import contextmanager
 
 import numpy as np
 
-DEFAULT_PROJECT = os.environ.get("WANDB_PROJECT", "clustering-group14-torque")
+DEFAULT_ENTITY = "hcmus-torque-clustering"
+DEFAULT_PROJECT = "torque-clustering"
 
 # Ánh xạ từ khóa của metrics.evaluate() sang tên metric chuẩn trên W&B.
 METRIC_KEYS = {
@@ -237,14 +240,17 @@ def init_run(
     if mode not in {"online", "offline", "disabled"}:
         raise ValueError(f"mode không hợp lệ: {mode!r}")
 
+    resolved_project = project or os.environ.get("WANDB_PROJECT") or DEFAULT_PROJECT
+    resolved_entity = entity or os.environ.get("WANDB_ENTITY") or DEFAULT_ENTITY
+
     run = None
     if mode != "disabled":
         try:
             import wandb  # type: ignore
 
             run = wandb.init(
-                project=project or DEFAULT_PROJECT,
-                entity=entity or os.environ.get("WANDB_ENTITY"),
+                project=resolved_project,
+                entity=resolved_entity,
                 name=name,
                 group=config["notebook"],
                 job_type="experiment",
