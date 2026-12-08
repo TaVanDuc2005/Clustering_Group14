@@ -26,6 +26,8 @@ data/*
 # LaTeX build artifacts
 report/*.aux
 report/*.log
+figures/*.aux
+figures/*.log
 report/*.out
 report/*.bbl
 report/*.blg
