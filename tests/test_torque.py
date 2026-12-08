@@ -198,3 +198,12 @@ def test_mass_rule_off():
 def test_invalid_distance_matrix(bad, msg):
     with pytest.raises(ValueError, match=msg):
         build_tree(dist=bad)
+
+
+def test_single_cluster_limitation():
+    # Hạn chế đã biết (docs/notation.md, [mở 2] và mục 5): Eq. (6) luôn chọn L >= 1 nên dữ liệu
+    # chỉ có 1 cụm vẫn bị tách. Test ghi nhận hành vi hiện tại; nếu nhóm thêm cơ chế "không cắt" thì sửa test này.
+    from sklearn.datasets import make_blobs
+    X, _ = make_blobs(200, centers=1, random_state=0)
+    r = torque_clustering(X)
+    assert r.cut.L >= 1 and r.n_clusters >= 2
