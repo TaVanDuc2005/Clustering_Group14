@@ -1,11 +1,8 @@
 """Kiểm thử src/torque_cut.py (C04) bằng ví dụ trong bài báo (Bảng 1, Hình 2) và cài đặt tham chiếu độc lập."""
-import os
-import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-import torque_cut as TC  # noqa: E402
+import torque_cut as TC
 
 # Bảng 1A/1B của bài báo: kết nối C1..C6 (giá trị trong bài đã làm tròn)
 M_PAPER = np.array([30, 30, 20, 20, 289, 272], dtype=float)
@@ -106,16 +103,3 @@ def test_matches_reference_on_random_inputs():
         assert TC.select_abnormal(M, D).L == ref
         checked += 1
     assert checked > 150
-
-
-if __name__ == "__main__":
-    fails = 0
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print("PASS", name)
-            except Exception as e:  # noqa: BLE001
-                fails += 1
-                print("FAIL", name, repr(e))
-    sys.exit(1 if fails else 0)

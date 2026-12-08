@@ -1,14 +1,11 @@
 """Kiểm thử src/torque.py (C03): ví dụ tính tay trong docs/P03_quy_tac_gop.md và các tính chất ở mục 6."""
-import os
-import sys
 
 import numpy as np
 import pytest
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import cdist
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from torque import NOISE_LABEL, build_tree, noise_labels, torque_clustering  # noqa: E402
+from torque import NOISE_LABEL, build_tree, noise_labels, torque_clustering
 
 X_HAND = np.array([0, 1, 3, 4, 8, 9, 10, 20, 21], dtype=float)
 

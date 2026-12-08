@@ -4,6 +4,7 @@ scikit-learn
 networkx
 marimo
 wandb
+pytest
 # Chờ thầy xác nhận được dùng (xem README, mục "Lưu ý thư viện")
 matplotlib
 pandas
