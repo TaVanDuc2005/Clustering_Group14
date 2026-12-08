@@ -24,7 +24,7 @@ Phần 3 và 4 là đề xuất của Văn Đức (chủ trì K05); thành viên
 | Dᵢ = d(Γᵢ, Γᵢᴺ)² | `D` | Eq. (4): bình phương khoảng cách giữa hai cụm |
 | τᵢ = Mᵢ · Dᵢ | `tau` | Eq. (5): torque của kết nối |
 | TSCL; Ċᵢ, τ̇ᵢ | `order` | Danh sách kết nối sắp giảm dần theo τ; Ċᵢ, τ̇ᵢ là phần tử thứ i và torque của nó |
-| mean_M, mean_D, mean_τ, mean_D/M | | Trung bình trên **mọi** kết nối candidate |
+| mean_M, mean_D, mean_τ, mean_D/M | | Trung bình trên **mọi** kết nối candidate. **mean_D/M là trung bình của các tỉ số Dᵢ/Mᵢ** (Eq. 10: "mean value of all D/M"), *không phải* mean_D / mean_M; `halo_mask()` tính đúng như vậy. Hai cách cho số cạnh halo khác nhau (49 so với 77 trên blobs seed 0, theo Hy) |
 | Large_C | `large_connections()` | Eq. (7): τ ≥ mean_τ, M ≥ mean_M, D ≥ mean_D |
 | Top_Cᵢ = {Ċ₁, …, Ċᵢ} | | Eq. (8): i kết nối đầu của TSCL |
 | ωᵢ = \|Top_Cᵢ ∩ Large_C\| / \|Large_C\| | `omega` | Eq. (9): tỉ lệ Large_C đã nằm trong i kết nối đầu |
@@ -52,8 +52,8 @@ Mỗi tầng luôn sinh ít nhất một kết nối (cụm có θ nhỏ nhất 
 | Mục | Quyết định | Lý do |
 |---|---|---|
 | **[mở 1]** Kết nối ở tầng 0 (giữa các mẫu đơn) | Luôn lưu vào G và vào mảng M, D (kèm `layer = 0`). **Mặc định `candidate` = mọi kết nối**, đúng Algorithm 1 dòng 9 và phần độ phức tạp ("n − 1 kết nối"). Phương án `candidate = layer ≥ 1` (giống Bảng 1) giữ làm một biến thể trong ablation T05. | Bám pseudocode là cách dễ bảo vệ nhất. C06 so kết quả với code gốc để kiểm tra lựa chọn này. Nếu lệch, nhóm ghi vào phần phân tích sai lệch T04. |
-| **[mở 2]** Điều kiện dừng | Gộp đến khi **còn đúng 1 cụm**. G khi đó là cây khung n − 1 cạnh, nên cắt L cạnh luôn cho đúng L + 1 cụm. | Khớp §2.1 và Hình 2E. Dừng ở 2 cụm (dòng 5) làm sai công thức "L + 1 cụm". |
-| **[mở 3]** Các trường hợp hòa | (a) Hai cụm cùng khối lượng là láng giềng gần nhất của nhau: chỉ lưu **một** kết nối cho cặp đó. (b) Nhiều láng giềng cách đều: chọn cụm có chỉ số nhỏ nhất. (c) Hòa khi sắp τ, hòa TGap, τ̇ᵢ₊₁ = 0, Large_C rỗng: dùng P1–P6 trong `src/torque_cut.py`. | Không lưu trùng thì G vẫn là cây. Các quy tắc chọn theo chỉ số giúp kết quả tái lập được. |
+| **[mở 2]** Điều kiện dừng | Gộp đến khi **còn đúng 1 cụm**. G khi đó là cây khung n − 1 cạnh, nên cắt L cạnh luôn cho đúng L + 1 cụm. | Khớp §2.1 và Hình 2E. Dừng ở 2 cụm (dòng 5) làm sai công thức "L + 1 cụm". **Hạn chế:** TGap (Eq. 6) luôn chọn một vị trí i ≥ 1, nên L ≥ 1 và thuật toán không bao giờ trả về đúng 1 cụm (trừ khi không có TGap hợp lệ, P1). Xem mục 5. |
+| **[mở 3]** Các trường hợp hòa | (a) Hai cụm cùng khối lượng là láng giềng gần nhất của nhau: chỉ lưu **một** kết nối cho cặp đó. (b) Nhiều láng giềng cách đều: chọn cụm có chỉ số nhỏ nhất. (c) Hòa khi sắp τ, hòa TGap, τ̇ᵢ₊₁ = 0, Large_C rỗng: dùng các chính sách P1–P6, định nghĩa trong docstring đầu file `src/torque_cut.py` (mục "CHÍNH SÁCH NHÓM TỰ CHỌN"). Báo cáo và ablation dùng đúng tên P1–P6 đó; chính sách mới đánh số tiếp từ P7 (mục 5). | Không lưu trùng thì G vẫn là cây. Các quy tắc chọn theo chỉ số giúp kết quả tái lập được. |
 | **[mở 4]** Nhiễu và cách tính metric | Trong mỗi cụm φₖ, thành phần lớn nhất sau khi cắt Halo_C là lõi; các thành phần còn lại là halo, nhãn `-1`. **Bảng kết quả chính tính ACC/NMI/ARI trên φ** (mọi điểm đều có nhãn cụm). Bảng phụ báo số điểm halo và metric khi loại điểm halo (`exclude_noise=True` trong `src/metrics.py`). | Bài báo so sánh trên phân hoạch cuối; tách bảng phụ để không trộn hai cách tính. |
 
 Mọi quyết định trong bảng này phải được nhắc lại trong mục Method của báo cáo (R03/R04) như lựa chọn của nhóm, không phải của bài báo.
@@ -77,18 +77,33 @@ result = torque_cut(tree.n_nodes, tree.src, tree.dst, tree.M, tree.D,
 Hàm tiện dụng `torque_clustering(X, n_clusters=None)` trong `src/torque.py` gọi hai bước trên và trả về `labels` (φ) và `labels_noise` (φ, riêng điểm halo mang nhãn `-1` theo [mở 4]).
 Bản dữ liệu lớn (C05) dùng cùng interface, chỉ thay cách tìm cụm gần nhất (đồ thị kNN + MST).
 
-## 5. Kiểm tra sau khi cài C03 (dữ liệu tổng hợp, 20 seed mỗi bộ)
+## 5. Kiểm tra sau khi cài C03 (dữ liệu tổng hợp, 100 seed mỗi bộ)
 
-Chạy `torque_clustering()` với hai lựa chọn [mở 1] và một chính sách đề xuất thêm cho C04:
+Số lần ra **đúng K** trên 100 seed (`torque_cut` với `n_clusters = L + 1`, L chọn theo từng chính sách).
+Bản đầu của mục này dùng 20 seed và kết luận nghiêng về `layer>=1`; Hy chạy lại với nhiều seed hơn và bộ mất cân bằng
+(review PR #4) cho thấy chênh lệch ở blobs chỉ là nhiễu thống kê, nên bảng được thay bằng bộ thử rộng hơn dưới đây.
 
-| Bộ dữ liệu (sklearn) | `candidate="all"` | `candidate="layer>=1"` | `"all"` + P7 (đề xuất) |
-|---|---|---|---|
-| make_blobs 3 cụm, std 0,6 | đúng K 17/20, ARI 0,906 | 18/20, ARI 0,955 | 18/20, ARI 0,955 |
-| make_blobs 5 cụm, std 0,8 | 8/20, ARI 0,768 | 7/20, ARI 0,750 | 8/20, ARI 0,768 |
-| make_moons, noise 0,05 | 17/20, ARI 0,850 | 20/20, ARI 1,000 | 20/20, ARI 1,000 |
-| 3 blobs + 30 điểm nhiễu đều (10 seed) | bắt 79% nhiễu, báo nhầm 1% | bắt 55% nhiễu, báo nhầm 0% | (bước halo không đổi so với "all") |
+| Bộ dữ liệu (sklearn) | `"all"` (mặc định) | `"layer>=1"` | `"all"` + P7a | `"all"` + P7b |
+|---|---:|---:|---:|---:|
+| make_blobs 3 cụm, 300 điểm, std 0,6 | 80 | 80 | 81 | 81 |
+| make_blobs 5 cụm, 500 điểm, std 0,8 | 39 | 40 | 37 | 37 |
+| make_moons 300 điểm, noise 0,05 | 88 | **100** | **100** | **100** |
+| make_blobs mất cân bằng 200/50/10, std 0,7 | 40 | 29 | **44** | **44** |
+| **Tổng (trên 400)** | 247 | 249 | **262** | **262** |
 
-- **Lỗi của "all":** ở cuối TSCL có các cặp điểm gần như trùng nhau, τ cỡ 10⁻⁵. Tỉ số τ̇ᵢ/τ̇ᵢ₊₁ giữa hai số rất nhỏ có thể lớn hơn mọi tỉ số ở đầu danh sách, trong khi ωᵢ = 1. TGap khi đó chọn L ≈ n − 1 (blobs seed 0 và moons seed 11, 17, 18 ra 299 cụm).
-- **Nhược điểm của "layer>=1":** ở tầng 0 mọi điểm đều nối vào láng giềng gần nhất, nên với lựa chọn này điểm ngoại lai không bao giờ bị cắt ra làm nhiễu.
-- **Đề xuất P7 cho C04 (Khang Hy quyết định):** chỉ xét vị trí cắt i mà Ċᵢ ∈ Large_C, vì kết nối bất thường cuối cùng bị cắt phải là kết nối "lớn" theo đúng tinh thần Eq. (7). Nếu không có vị trí hợp lệ thì quay lại Eq. (6) gốc.
-  P7 giữ được mặc định "all" (bám Algorithm 1, bắt nhiễu tốt) mà không còn lỗi đuôi. Đây là lựa chọn của nhóm, phải ghi vào báo cáo và đưa vào ablation (T05).
+Bổ sung (10 seed): 3 blobs + 30 điểm nhiễu đều: `"all"` bắt 79% nhiễu, báo nhầm 1%; `"layer>=1"` chỉ bắt 55%.
+1 blob 200 điểm (đúng phải là 1 cụm): `"all"` ra 194–199 cụm; `"all"` + P7 ra 7–18 cụm.
+
+- **Giữ mặc định `candidate="all"`.** Tổng số lần đúng K gần như bằng `"layer>=1"` (247 so với 249), tốt hơn rõ trên bộ mất cân bằng
+  (40 so với 29) và bắt nhiễu tốt hơn nhiều. Lý do: với `"layer>=1"`, các cạnh tầng 0 (mọi điểm nối vào láng giềng gần nhất) không bao giờ bị cắt,
+  nên điểm ngoại lai và cụm nhỏ không tách ra được.
+- **Lỗi đuôi TSCL của `"all"`:** cuối TSCL có các cặp điểm gần như trùng nhau, τ cỡ 10⁻⁵; tỉ số τ̇ᵢ/τ̇ᵢ₊₁ giữa hai số rất nhỏ có thể lớn hơn mọi tỉ số
+  ở đầu danh sách trong khi ωᵢ = 1, nên TGap chọn L ≈ n − 1 (ví dụ moons seed 11, 17, 18 ra 299 cụm; xem test `xfail` trong `tests/test_torque.py`).
+- **P7: đề xuất mở rộng của nhóm, dành cho ablation T05, CHƯA bật làm mặc định** (Khang Hy quyết định khi làm C04). Hai biến thể:
+  - **P7a:** chỉ xét vị trí cắt i mà Ċᵢ ∈ Large_C.
+  - **P7b:** chỉ xét i ≤ vị trí cuối cùng của một phần tử Large_C trong TSCL (nhẹ hơn: chỉ cần một chỉ số).
+  - Không có vị trí hợp lệ thì quay về Eq. (6) gốc. Trên bộ thử trên, P7a và P7b cho kết quả giống hệt nhau và tốt nhất (262/400),
+    chủ yếu nhờ hết lỗi đuôi; trên blobs 5 cụm thì kém hơn một chút (37 so với 39).
+- **Hạn chế: không trả về được 1 cụm.** Eq. (6) luôn chọn một vị trí cắt nên L ≥ 1; bài báo không có lựa chọn "không cắt". Trên dữ liệu chỉ có
+  1 cụm, kết quả luôn bị tách (P7 giảm số mảnh nhưng không sửa được). Cần ghi vào phần hạn chế của báo cáo (R06) và có test ghi nhận hành vi này.
+- Mọi chính sách P1–P7 và lựa chọn `candidate` phải được nêu trong báo cáo như lựa chọn của nhóm, không phải của bài báo.
