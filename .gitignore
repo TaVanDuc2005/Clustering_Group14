@@ -41,3 +41,4 @@ report/*.toc
 Thumbs.db
 .vscode/
 .idea/
+results/runs/
