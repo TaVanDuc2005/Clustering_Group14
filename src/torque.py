@@ -58,8 +58,14 @@ def _distance_matrix(X, dist) -> np.ndarray:
         S = np.asarray(dist, dtype=float)
         if S.ndim != 2 or S.shape[0] != S.shape[1]:
             raise ValueError("dist phải là ma trận vuông n x n")
+        if not np.all(np.isfinite(S)):
+            raise ValueError("dist có NaN hoặc vô cực")
         if not np.allclose(S, S.T):
             raise ValueError("dist phải đối xứng")
+        if np.any(S < 0):
+            raise ValueError("dist không được có giá trị âm")
+        if not np.allclose(np.diag(S), 0.0):
+            raise ValueError("đường chéo của dist phải bằng 0")
     else:
         X = np.asarray(X, dtype=float)
         if X.ndim == 1:
@@ -94,7 +100,7 @@ def _nearest_cluster(S: np.ndarray, labels: np.ndarray, members: np.ndarray, i: 
     return int(j), p, q, float(d)
 
 
-def build_tree(X=None, *, dist=None) -> TorqueTree:
+def build_tree(X=None, *, dist=None, mass_rule: bool = True) -> TorqueTree:
     """Dựng cây gộp của Torque Clustering (Algorithm 1, dòng 3-11).
 
     Tham số
@@ -103,6 +109,11 @@ def build_tree(X=None, *, dist=None) -> TorqueTree:
         Dữ liệu; khoảng cách Euclid được tính bằng ``cdist``.
     dist : array (n, n), tùy chọn
         Ma trận khoảng cách cho sẵn (Algorithm 1 cho phép đầu vào là ma trận khoảng cách).
+        Phải đối xứng, không âm, đường chéo bằng 0.
+    mass_rule : bool, mặc định True
+        True: chỉ nối khi θ_i <= θ_i^N (Eq. 1). False: mọi cụm đều nối tới láng giềng gần
+        nhất, bỏ điều kiện khối lượng; dùng cho ablation T05 ("bỏ điều kiện mass").
+        Cây khi đó vẫn là MST nhưng thứ tự gộp, và do đó M, khác đi.
 
     Trả về
     ------
@@ -123,11 +134,11 @@ def build_tree(X=None, *, dist=None) -> TorqueTree:
         added = 0
         for i in range(n_clusters):
             j, p, q, d = _nearest_cluster(S, labels, groups[i], i)
-            if mass[i] > mass[j]:
+            if mass_rule and mass[i] > mass[j]:
                 continue                                    # Eq. (1): láng giềng nhẹ hơn, không nối
             pair = (min(i, j), max(i, j))
             if pair in seen:
-                continue                                    # [mở 3a]: cặp cùng khối lượng, đã nối
+                continue                                    # [mở 3a]: cặp đã nối từ phía bên kia
             seen.add(pair)
             src.append(p); dst.append(q)
             M.append(float(mass[i]) * float(mass[j]))       # Eq. (3)
@@ -180,6 +191,7 @@ def torque_clustering(
     n_clusters: int | None = None,
     candidate: str = "all",
     empty_large_policy: str = "ratio_only",
+    mass_rule: bool = True,
 ) -> TorqueResult:
     """Chạy trọn Torque Clustering: dựng cây (C03) rồi cắt cạnh và tìm nhiễu (C04).
 
@@ -190,8 +202,10 @@ def torque_clustering(
     candidate : "all" | "layer>=1"
         Kết nối nào tham gia thống kê ([mở 1]). "all" theo Algorithm 1 (mặc định);
         "layer>=1" bỏ các kết nối ở tầng mẫu đơn, giống cách Bảng 1 của bài báo trình bày.
+    mass_rule : bool
+        Truyền xuống ``build_tree``; False để chạy biến thể ablation bỏ Eq. (1).
     """
-    tree = build_tree(X, dist=dist)
+    tree = build_tree(X, dist=dist, mass_rule=mass_rule)
     if candidate == "all":
         cand = None
     elif candidate == "layer>=1":

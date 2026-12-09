@@ -1,14 +1,12 @@
 """Kiểm thử src/tracking.py ở chế độ không cần mạng / không cần wandb (K04)."""
 import json
 import os
-import sys
 import tempfile
 import warnings
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-import tracking as T  # noqa: E402
+import tracking as T
 
 
 def test_run_name_convention():
@@ -70,16 +68,3 @@ def test_invalid_mode_rejected():
     except ValueError:
         return
     raise AssertionError("cần ném ValueError")
-
-
-if __name__ == "__main__":
-    fails = 0
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print("PASS", name)
-            except Exception as e:  # noqa: BLE001
-                fails += 1
-                print("FAIL", name, repr(e))
-    sys.exit(1 if fails else 0)

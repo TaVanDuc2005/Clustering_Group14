@@ -4,13 +4,10 @@ Các giá trị kỳ vọng được tính tay hoặc bằng cài đặt độc 
 từ ma trận contingency), không gọi lại sklearn để so với chính nó.
 """
 import math
-import os
-import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-import metrics as M  # noqa: E402
+import metrics as M
 
 
 # ---------- cài đặt tham chiếu độc lập ----------
@@ -133,16 +130,3 @@ def test_input_validation():
         except ValueError:
             continue
         raise AssertionError("cần ném ValueError")
-
-
-if __name__ == "__main__":
-    fails = 0
-    for name, fn in sorted(globals().items()):
-        if name.startswith("test_") and callable(fn):
-            try:
-                fn()
-                print("PASS", name)
-            except Exception as e:  # noqa: BLE001
-                fails += 1
-                print("FAIL", name, repr(e))
-    sys.exit(1 if fails else 0)

@@ -1,14 +1,11 @@
 """Kiểm thử src/torque.py (C03): ví dụ tính tay trong docs/P03_quy_tac_gop.md và các tính chất ở mục 6."""
-import os
-import sys
 
 import numpy as np
 import pytest
 from scipy.sparse.csgraph import minimum_spanning_tree
 from scipy.spatial.distance import cdist
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from torque import NOISE_LABEL, build_tree, noise_labels, torque_clustering  # noqa: E402
+from torque import NOISE_LABEL, build_tree, noise_labels, torque_clustering
 
 X_HAND = np.array([0, 1, 3, 4, 8, 9, 10, 20, 21], dtype=float)
 
@@ -134,3 +131,79 @@ def test_small_inputs():
         build_tree(np.array([[0.0], [np.nan]]))
     with pytest.raises(ValueError):
         build_tree(X_HAND, dist=cdist(X_HAND[:, None], X_HAND[:, None]))
+
+
+# ---------- bổ sung theo review PR #5 ----------
+
+def test_hand_example_final_clusters():
+    # Tích hợp build_tree + torque_cut trên ví dụ P03: ba nhóm nhìn thấy bằng mắt.
+    r = torque_clustering(X_HAND)
+    assert r.cut.L == 2
+    assert r.labels.tolist() == [0, 0, 0, 0, 1, 1, 1, 2, 2]
+    assert r.labels_noise.tolist() == r.labels.tolist()
+
+
+def test_duplicate_points():
+    # Điểm trùng nhau cho D = 0. Không kiểm bằng minimum_spanning_tree vì scipy coi 0 là "không có cạnh".
+    X = np.array([[0, 0], [0, 0], [0, 0], [1, 0], [5, 5], [5, 5], [6, 5]], dtype=float)
+    t = build_tree(X)
+    assert t.src.size == len(X) - 1
+    assert (t.D == 0).sum() == 3
+    from torque import _components
+    assert _components(len(X), t.src.tolist(), t.dst.tolist())[0] == 1
+    r = torque_clustering(X)
+    assert r.labels.tolist() == [0, 0, 0, 0, 1, 1, 1]
+
+
+def test_all_points_identical():
+    r = torque_clustering(np.zeros((5, 2)))
+    assert r.tree.src.size == 4 and np.all(r.tree.D == 0)
+    assert r.n_clusters == 1  # τ toàn 0: không có TGap hợp lệ, L = 0 (chính sách P1)
+
+
+@pytest.mark.xfail(strict=True, reason="lỗi đuôi TSCL với candidate='all' (docs/notation.md mục 5); "
+                                       "hết lỗi khi C04 thêm chính sách P7 thì bỏ xfail")
+@pytest.mark.parametrize("seed", [11, 17, 18])
+def test_moons_tail_regression(seed):
+    from sklearn.datasets import make_moons
+    X, _ = make_moons(300, noise=0.05, random_state=seed)
+    assert torque_clustering(X).n_clusters == 2
+
+
+@pytest.mark.parametrize("seed", [11, 17, 18])
+def test_moons_layer_ge_1_ok(seed):
+    from sklearn.datasets import make_moons
+    X, _ = make_moons(300, noise=0.05, random_state=seed)
+    assert torque_clustering(X, candidate="layer>=1").n_clusters == 2
+
+
+def test_mass_rule_off():
+    # Ablation T05: bỏ Eq. (1). Ở tầng 1, C = {8,9,10} nối luôn vào B = {3,4} với M = 3·2 = 6
+    # (thay vì chờ tới tầng 2 với M = 20), nên mọi thứ gộp xong sau 2 tầng.
+    t = build_tree(X_HAND, mass_rule=False)
+    edges = {frozenset((int(a), int(b))): (int(l), m) for a, b, l, m in zip(t.src, t.dst, t.layer, t.M)}
+    assert edges[frozenset((3, 4))] == (1, 6.0)
+    assert t.n_layers == 2 and t.src.size == len(X_HAND) - 1
+    # Cây vẫn là MST: tổng độ dài cạnh không đổi.
+    assert np.isclose(np.sqrt(t.D).sum(), np.sqrt(build_tree(X_HAND).D).sum())
+    assert torque_clustering(X_HAND, mass_rule=False).tree.n_layers == 2
+
+
+@pytest.mark.parametrize("bad, msg", [
+    (np.array([[0, -1.0], [-1.0, 0]]), "âm"),
+    (np.array([[1.0, 2.0], [2.0, 0]]), "đường chéo"),
+    (np.array([[0, 1.0], [2.0, 0]]), "đối xứng"),
+    (np.array([[0, np.inf], [np.inf, 0]]), "NaN"),
+])
+def test_invalid_distance_matrix(bad, msg):
+    with pytest.raises(ValueError, match=msg):
+        build_tree(dist=bad)
+
+
+def test_single_cluster_limitation():
+    # Hạn chế đã biết (docs/notation.md, [mở 2] và mục 5): Eq. (6) luôn chọn L >= 1 nên dữ liệu
+    # chỉ có 1 cụm vẫn bị tách. Test ghi nhận hành vi hiện tại; nếu nhóm thêm cơ chế "không cắt" thì sửa test này.
+    from sklearn.datasets import make_blobs
+    X, _ = make_blobs(200, centers=1, random_state=0)
+    r = torque_clustering(X)
+    assert r.cut.L >= 1 and r.n_clusters >= 2
