@@ -17,7 +17,7 @@
 | Hạng mục | Link |
 |----------|------|
 | Báo cáo | [Report.pdf](Report.pdf) |
-| W&B project (public) | _TODO_ |
+| W&B project (public) | [hcmus-torque-clustering/torque-clustering](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
 
 | Notebook | Nội dung | Việc | Molab / Colab | W&B |
 |----------|----------|------|-------|-----|
@@ -58,6 +58,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 wandb login                              # một lần, mỗi người dùng key riêng
+# Log vào project chung: entity="hcmus-torque-clustering", project="torque-clustering"
 marimo edit notebooks/01_synthetic.py    # chỉnh sửa
 marimo run  notebooks/01_synthetic.py    # chạy
 ```

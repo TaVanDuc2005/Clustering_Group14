@@ -1,0 +1,89 @@
+% P04 – Sơ đồ pipeline Torque Clustering (nhóm tự vẽ, không dựa trên hình của bài báo).
+% Biên dịch riêng:  pdflatex pipeline.tex   -> figures/pipeline.pdf
+% Trong báo cáo:    \includegraphics[width=\columnwidth]{figures/pipeline.pdf}
+% Ký hiệu theo docs/notation.md; số phương trình là số trong bài báo [1].
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc,shapes.geometric}
+
+\definecolor{cA}{RGB}{31,119,180}   % giai đoạn 1: gộp
+\definecolor{cB}{RGB}{214,39,40}    % giai đoạn 2: cắt bất thường
+\definecolor{cC}{RGB}{44,160,44}    % giai đoạn 3: nhiễu
+\definecolor{cIO}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm,
+              text width=#1, fill=white, inner sep=3pt},
+  box/.default=50mm,
+  dec/.style={draw, diamond, aspect=2.4, align=center, inner sep=1pt, fill=white, font=\footnotesize},
+  io/.style={draw=cIO, thick, rounded corners=6pt, align=center, fill=cIO!8, minimum height=8mm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lab/.style={font=\scriptsize, inner sep=1pt},
+  stage/.style={rounded corners=5pt, inner sep=3.5mm, fill=#1!7, draw=#1!70, thick},
+  title/.style={font=\bfseries\small, text=#1!80!black, anchor=north east, inner sep=2.5pt, align=right},
+]
+
+% ---------------- Đầu vào ----------------
+\node[io] (in) {Đầu vào: dữ liệu $X\in\mathbb{R}^{n\times d}$ hoặc ma trận khoảng cách $S\in\mathbb{R}^{n\times n}$};
+
+% ---------------- Giai đoạn 1: gộp ----------------
+\node[box, below=7mm of in] (init) {Tầng $\ell=0$: mỗi mẫu là một cụm,\\ $\Gamma_i=\{x_i\}$, $\theta_i=1$; $G$ chưa có cạnh};
+\node[box, below=of init] (nn) {Với mỗi cụm $\Gamma_i$: tìm láng giềng gần nhất $\Gamma_i^N$\\ $d(\Gamma_i,\Gamma_j)=\min_{x\in\Gamma_i,\,y\in\Gamma_j} d(x,y)$};
+\node[dec, below=of nn] (rule) {$\theta_i \le \theta_i^N$ ?\\ (Eq.~1)};
+\node[box=40mm, right=9mm of rule] (save) {Thêm cạnh $\Gamma_i\to\Gamma_i^N$ vào $G$,\\ lưu $M=\theta_i\theta_i^N$ (Eq.~3),\\ $D=d(\Gamma_i,\Gamma_i^N)^2$ (Eq.~4), $\ell$};
+\node[box, below=of rule] (cc1) {Cụm mới $=$ thành phần liên thông của $G$ (Eq.~2); $\ell\leftarrow\ell+1$};
+\node[dec, below=of cc1] (more) {Còn $>1$ cụm?};
+\node[box=40mm, right=9mm of more] (tree) {$G$ là cây $n-1$ cạnh\\ (chính là MST của $X$)\\ kèm $M$, $D$ của mỗi cạnh};
+
+\draw[arr] (in) -- (init);
+\draw[arr] (init) -- (nn);
+\draw[arr] (nn) -- (rule);
+\draw[arr] (rule) -- node[lab, above]{có} (save);
+\draw[arr] (rule) -- node[lab, right, pos=0.4]{không: bỏ qua} (cc1);
+\draw[arr] (save) |- (cc1);
+\draw[arr] (cc1) -- (more);
+\draw[arr] (more.west) -- ++(-6mm,0) |- node[lab, pos=0.25, left]{có} (nn.west);
+\draw[arr] (more) -- node[lab, above]{không} (tree);
+
+% ---------------- Giai đoạn 2: cắt kết nối bất thường ----------------
+\node[box, below=14mm of more] (tau) {Torque $\tau=M\cdot D$ (Eq.~5); sắp giảm dần\\ $\to$ TSCL: $\dot\tau_1\ge\dot\tau_2\ge\dots$};
+\node[box, below=of tau] (large) {$\mathrm{Large\_C}$: $\tau$, $M$, $D$ đều $\ge$ trung bình (Eq.~7)\\ $\omega_i=\frac{|\{\dot C_1..\dot C_i\}\cap \mathrm{Large\_C}|}{|\mathrm{Large\_C}|}$ (Eq.~8--9)};
+\node[box, below=of large] (tgap) {$\mathrm{TGap}_i=\omega_i\,\dot\tau_i/\dot\tau_{i+1}$ (Eq.~6)\\ $L=\arg\max_i \mathrm{TGap}_i$};
+\node[box=40mm, right=9mm of tgap] (k) {Nếu biết trước $K$:\\ $L=K-1$ (bỏ qua TGap)};
+\node[box, below=of tgap] (cut) {Bỏ $L$ cạnh đầu TSCL khỏi $G$\\ $\to$ thành phần liên thông: $\varphi=\{\varphi_1,\dots,\varphi_{L+1}\}$};
+
+\draw[arr] (tree.south) |- ($(tau.north)+(0,6mm)$) -- (tau.north);
+\draw[arr] (tau) -- (large);
+\draw[arr] (large) -- (tgap);
+\draw[arr] (tgap) -- (cut);
+\draw[arr, dashed] (k.south) |- (cut.east);
+
+% ---------------- Giai đoạn 3: nhiễu ----------------
+\node[box, below=14mm of cut] (halo) {$\mathrm{Halo\_C}$: $M\le\overline{M}$, $D\ge\overline{D}$, $D/M\ge\overline{D/M}$ (Eq.~10)\\ bỏ thêm các cạnh này khỏi $G$};
+\node[box, below=of halo] (core) {Trong mỗi $\varphi_k$: thành phần lớn nhất là lõi,\\ các phần còn lại là nhiễu (nhãn $-1$)};
+
+\draw[arr] (cut) -- (halo);
+\draw[arr] (halo) -- (core);
+
+% ---------------- Đầu ra ----------------
+\node[io, below=7mm of core] (out) {Đầu ra: nhãn $\varphi$ ($L+1$ cụm) \quad và \quad nhãn có nhiễu};
+\draw[arr] (core) -- (out);
+\draw[arr] (cut.west) -- ++(-8mm,0) coordinate (bp) -- node[lab, left]{$\varphi$} (bp |- out.north);
+
+% ---------------- Khung các giai đoạn ----------------
+\begin{scope}[on background layer]
+  \node[stage=cA, fit=(init)(nn)(rule)(save)(cc1)(more)(tree)] (sA) {};
+  \node[stage=cB, fit=(tau)(large)(tgap)(k)(cut)] (sB) {};
+  \node[stage=cC, fit=(halo)(core)(halo -| tree.east)] (sC) {};
+\end{scope}
+\node[title=cA] at (sA.north east) {1. Gộp theo khối lượng\\(Algorithm 1, dòng 3--11)};
+\node[title=cB] at (sB.north east) {2. Tự chọn số cụm\\(dòng 12--16)};
+\node[title=cC] at (sC.north east) {3. Phát hiện nhiễu\\(dòng 17--18)};
+
+\end{tikzpicture}
+\end{document}
