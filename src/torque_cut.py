@@ -28,6 +28,16 @@ P5. So sánh với giá trị trung bình dùng dung sai tương đối 1e-12 đ
     làm tròn khi giá trị bằng đúng trung bình.
 P6. Eq. (10) được tính trên toàn bộ kết nối candidate (kể cả cạnh đã bị cắt ở bước
     trước); các cạnh cần gỡ ở bước halo là hợp của hai tập.
+P7. (Đề xuất mở rộng của nhóm, dành cho ablation T05; KHÔNG phải của bài báo.) Chọn vị trí
+    cắt L trong tham số ``cut_policy``. Lý do: ở cuối TSCL có các cặp điểm gần như trùng
+    nhau (τ cỡ 1e-5), tỉ số τ̇_i/τ̇_{i+1} giữa hai số rất nhỏ có thể lớn hơn mọi tỉ số ở
+    đầu danh sách trong khi ω_i = 1, nên TGap chọn L ≈ n - 1.
+    * ``"paper"`` (mặc định): Eq. (6) nguyên văn, kèm P1-P6.
+    * ``"p7a"``: chỉ xét vị trí i mà Ċ_i ∈ Large_C.
+    * ``"p7b"``: chỉ xét i ≤ vị trí (đếm từ 1) của phần tử Large_C cuối cùng trong TSCL.
+    Nếu Large_C rỗng, hoặc không có vị trí hợp lệ nào có TGap xác định, quay về Eq. (6)
+    gốc (ghi vào ``notes``). Khi biết trước K (``n_clusters``), ``cut_policy`` không có tác dụng.
+    ``AbnormalSelection.tgap`` luôn là TGap gốc theo Eq. (6); chỉ phép argmax bị giới hạn.
 """
 from __future__ import annotations
 
@@ -38,6 +48,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 _RTOL = 1e-12
+CUT_POLICIES = ("paper", "p7a", "p7b")
 
 
 def _ge(x, ref):
@@ -75,14 +86,45 @@ class AbnormalSelection:
     abnormal_idx: np.ndarray   # chỉ số (theo mảng đầu vào) của L kết nối bị cắt
     large_mask: np.ndarray
     notes: list = field(default_factory=list)
+    cut_policy: str = "paper"
 
 
-def select_abnormal(M, D, *, empty_large_policy: str = "ratio_only", n_clusters: int | None = None):
+def _check_cut_policy(cut_policy):
+    if cut_policy not in CUT_POLICIES:
+        raise ValueError(f"cut_policy phải thuộc {CUT_POLICIES}, nhận {cut_policy!r}")
+
+
+def _restrict_positions(tgap, large_in_tscl, n_large, cut_policy):
+    """P7: giữ TGap ở các vị trí cắt hợp lệ, các vị trí khác đặt NaN (vị trí i = 1..N-1).
+
+    ``large_in_tscl[j]`` cho biết phần tử thứ j+1 của TSCL có thuộc Large_C hay không.
+    """
+    if n_large == 0:
+        return np.full_like(tgap, np.nan)
+    if cut_policy == "p7a":
+        valid = large_in_tscl[: tgap.size]  # Ċ_i ∈ Large_C
+    else:  # "p7b"
+        last = int(np.flatnonzero(large_in_tscl)[-1]) + 1  # vị trí (từ 1) của phần tử Large_C cuối
+        valid = np.arange(1, tgap.size + 1) <= last
+    return np.where(valid, tgap, np.nan)
+
+
+def select_abnormal(
+    M,
+    D,
+    *,
+    empty_large_policy: str = "ratio_only",
+    n_clusters: int | None = None,
+    cut_policy: str = "paper",
+):
     """Eq. (5)-(9): sắp xếp theo torque, tính TGap, cắt L kết nối đầu danh sách.
 
     ``n_clusters`` (tùy chọn): khi biết trước K, bài báo (§3.3.2) cho phép coi K-1
     kết nối có τ lớn nhất là bất thường thay vì dùng TGap.
+
+    ``cut_policy`` (chính sách P7, xem docstring đầu file): ``"paper"`` | ``"p7a"`` | ``"p7b"``.
     """
+    _check_cut_policy(cut_policy)
     M, D = _check_md(M, D)
     n = M.size
     tau = M * D
@@ -93,7 +135,7 @@ def select_abnormal(M, D, *, empty_large_policy: str = "ratio_only", n_clusters:
 
     if n < 2:
         notes.append("ít hơn 2 kết nối: không có TGap, L = 0")
-        return AbnormalSelection(0, order, ts, np.zeros(0), np.zeros(0), order[:0], large, notes)
+        return AbnormalSelection(0, order, ts, np.zeros(0), np.zeros(0), order[:0], large, notes, cut_policy)
 
     n_large = int(large.sum())
     if n_large == 0:
@@ -118,8 +160,15 @@ def select_abnormal(M, D, *, empty_large_policy: str = "ratio_only", n_clusters:
         L = 0
         notes.append("không có TGap hợp lệ: L = 0 (chính sách P1)")
     else:
-        L = int(np.nanargmax(tgap)) + 1  # nanargmax lấy chỉ số đầu tiên khi hòa (P2)
-    return AbnormalSelection(L, order, ts, omega, tgap, order[:L], large, notes)
+        searchable = tgap
+        if cut_policy != "paper":
+            restricted = _restrict_positions(tgap, large[order], n_large, cut_policy)
+            if np.all(np.isnan(restricted)):
+                notes.append(f"{cut_policy}: không có vị trí hợp lệ, quay về Eq. (6) (chính sách P7)")
+            else:
+                searchable = restricted
+        L = int(np.nanargmax(searchable)) + 1  # nanargmax lấy chỉ số đầu tiên khi hòa (P2)
+    return AbnormalSelection(L, order, ts, omega, tgap, order[:L], large, notes, cut_policy)
 
 
 def halo_mask(M, D) -> np.ndarray:
@@ -167,8 +216,13 @@ def torque_cut(
     candidate=None,
     empty_large_policy: str = "ratio_only",
     n_clusters: int | None = None,
+    cut_policy: str = "paper",
 ) -> CutResult:
-    """Dòng 12-18 của Algorithm 1 trên đồ thị G đã dựng xong."""
+    """Dòng 12-18 của Algorithm 1 trên đồ thị G đã dựng xong.
+
+    ``cut_policy``: cách chọn L, ``"paper"`` (mặc định) | ``"p7a"`` | ``"p7b"`` (chính sách P7).
+    """
+    _check_cut_policy(cut_policy)
     M, D = _check_md(M, D)
     src, dst = np.asarray(src), np.asarray(dst)
     if not (src.shape == dst.shape == M.shape):
@@ -178,7 +232,9 @@ def torque_cut(
         raise ValueError("candidate phải cùng độ dài với M")
     idx = np.flatnonzero(cand)
 
-    sel = select_abnormal(M[idx], D[idx], empty_large_policy=empty_large_policy, n_clusters=n_clusters)
+    sel = select_abnormal(
+        M[idx], D[idx], empty_large_policy=empty_large_policy, n_clusters=n_clusters, cut_policy=cut_policy
+    )
     removed = np.zeros(M.size, bool)
     removed[idx[sel.abnormal_idx]] = True
     n1, labels = components(n_nodes, src, dst, ~removed)  # dòng 16
