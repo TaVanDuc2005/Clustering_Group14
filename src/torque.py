@@ -5,7 +5,8 @@ theo ghi chú ``docs/P03_quy_tac_gop.md`` và bảng ký hiệu ``docs/notation.
 Bước cắt cạnh (Eq. 5-10, dòng 12-18) nằm ở ``torque_cut.py`` (C04).
 
 Bản này dùng ma trận khoảng cách đầy đủ n x n (bộ nhớ O(n^2)), phù hợp tới vài nghìn
-mẫu. Bản cho dữ liệu lớn (kNN + MST) là task C05 và dùng cùng interface ``TorqueTree``.
+mẫu. Bản cho dữ liệu lớn (kNN + MST, task C05) nằm ở ``torque_large.py``, cho cùng
+``TorqueTree`` với bộ nhớ O(n k).
 
 Lựa chọn của nhóm (bài báo không quy định, xem docs/notation.md mục 3):
 * Khoảng cách Euclid; khoảng cách giữa hai cụm là min giữa hai thành viên (Eq. 4 / §2.2).
@@ -167,11 +168,18 @@ def noise_labels(labels: np.ndarray, halo_labels: np.ndarray) -> np.ndarray:
     labels = np.asarray(labels)
     halo_labels = np.asarray(halo_labels)
     out = labels.copy()
+    if labels.size == 0:
+        return out
     sizes = np.bincount(halo_labels)
-    for k in np.unique(labels):
-        comps = np.unique(halo_labels[labels == k])
-        core = comps[np.argmax(sizes[comps])]               # argmax lấy chỉ số đầu khi hòa
-        out[(labels == k) & (halo_labels != core)] = NOISE_LABEL
+    # Vector hóa (O(n log n), không lặp theo từng cụm): mỗi cặp (cụm k, thành phần h) xuất hiện,
+    # sắp theo k, rồi kích thước h giảm dần, rồi h tăng dần; phần tử đầu của mỗi k là lõi.
+    k_u, h_u = np.unique(np.stack([labels, halo_labels]), axis=1)
+    order = np.lexsort((h_u, -sizes[h_u], k_u))
+    k_s = k_u[order]
+    first = np.r_[True, k_s[1:] != k_s[:-1]]
+    cluster_ids, cores = k_s[first], h_u[order][first]          # cluster_ids tăng dần
+    core_of_point = cores[np.searchsorted(cluster_ids, labels)]
+    out[halo_labels != core_of_point] = NOISE_LABEL
     return out
 
 
