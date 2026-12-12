@@ -192,6 +192,7 @@ def torque_clustering(
     candidate: str = "all",
     empty_large_policy: str = "ratio_only",
     mass_rule: bool = True,
+    cut_policy: str = "paper",
 ) -> TorqueResult:
     """Chạy trọn Torque Clustering: dựng cây (C03) rồi cắt cạnh và tìm nhiễu (C04).
 
@@ -204,6 +205,10 @@ def torque_clustering(
         "layer>=1" bỏ các kết nối ở tầng mẫu đơn, giống cách Bảng 1 của bài báo trình bày.
     mass_rule : bool
         Truyền xuống ``build_tree``; False để chạy biến thể ablation bỏ Eq. (1).
+    cut_policy : "paper" | "p7a" | "p7b"
+        Truyền xuống ``torque_cut``. "paper" (mặc định) là Eq. (6) nguyên văn; "p7a"/"p7b"
+        là chính sách P7 của nhóm (ablation T05), xem docstring đầu ``src/torque_cut.py``.
+        Không có tác dụng khi đã truyền ``n_clusters``.
     """
     tree = build_tree(X, dist=dist, mass_rule=mass_rule)
     if candidate == "all":
@@ -215,6 +220,7 @@ def torque_clustering(
     cut = torque_cut(
         tree.n_nodes, tree.src, tree.dst, tree.M, tree.D,
         candidate=cand, empty_large_policy=empty_large_policy, n_clusters=n_clusters,
+        cut_policy=cut_policy,
     )
     return TorqueResult(
         labels=cut.labels,

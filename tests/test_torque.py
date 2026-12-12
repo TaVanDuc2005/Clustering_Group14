@@ -161,8 +161,8 @@ def test_all_points_identical():
     assert r.n_clusters == 1  # τ toàn 0: không có TGap hợp lệ, L = 0 (chính sách P1)
 
 
-@pytest.mark.xfail(strict=True, reason="lỗi đuôi TSCL với candidate='all' (docs/notation.md mục 5); "
-                                       "hết lỗi khi C04 thêm chính sách P7 thì bỏ xfail")
+@pytest.mark.xfail(strict=True, reason="lỗi đuôi TSCL với candidate='all' và cut_policy='paper' (docs/notation.md "
+                                       "mục 5); P7 sửa được nhưng không bật mặc định, xem test_moons_cut_policy_p7")
 @pytest.mark.parametrize("seed", [11, 17, 18])
 def test_moons_tail_regression(seed):
     from sklearn.datasets import make_moons
@@ -175,6 +175,27 @@ def test_moons_layer_ge_1_ok(seed):
     from sklearn.datasets import make_moons
     X, _ = make_moons(300, noise=0.05, random_state=seed)
     assert torque_clustering(X, candidate="layer>=1").n_clusters == 2
+
+
+@pytest.mark.parametrize("policy", ["p7a", "p7b"])
+@pytest.mark.parametrize("seed", [11, 17, 18])
+def test_moons_cut_policy_p7(seed, policy):
+    # cut_policy được truyền xuống torque_cut (C04, chính sách P7): tránh lỗi đuôi ở cùng các seed trên.
+    from sklearn.datasets import make_moons
+    X, _ = make_moons(300, noise=0.05, random_state=seed)
+    r = torque_clustering(X, cut_policy=policy)
+    assert r.n_clusters == 2 and r.cut.selection.cut_policy == policy
+
+
+def test_cut_policy_default_and_known_k():
+    X, _ = _blobs(0)
+    default = torque_clustering(X)
+    assert default.cut.selection.cut_policy == "paper"
+    assert np.array_equal(default.labels, torque_clustering(X, cut_policy="paper").labels)
+    for policy in ("paper", "p7a", "p7b"):  # biết trước K thì cut_policy không có tác dụng
+        assert torque_clustering(X, n_clusters=3, cut_policy=policy).n_clusters == 3
+    with pytest.raises(ValueError):
+        torque_clustering(X, cut_policy="sai")
 
 
 def test_mass_rule_off():

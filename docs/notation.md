@@ -53,7 +53,7 @@ Mỗi tầng luôn sinh ít nhất một kết nối (cụm có θ nhỏ nhất 
 |---|---|---|
 | **[mở 1]** Kết nối ở tầng 0 (giữa các mẫu đơn) | Luôn lưu vào G và vào mảng M, D (kèm `layer = 0`). **Mặc định `candidate` = mọi kết nối**, đúng Algorithm 1 dòng 9 và phần độ phức tạp ("n − 1 kết nối"). Phương án `candidate = layer ≥ 1` (giống Bảng 1) giữ làm một biến thể trong ablation T05. | Bám pseudocode là cách dễ bảo vệ nhất. C06 so kết quả với code gốc để kiểm tra lựa chọn này. Nếu lệch, nhóm ghi vào phần phân tích sai lệch T04. |
 | **[mở 2]** Điều kiện dừng | Gộp đến khi **còn đúng 1 cụm**. G khi đó là cây khung n − 1 cạnh, nên cắt L cạnh luôn cho đúng L + 1 cụm. | Khớp §2.1 và Hình 2E. Dừng ở 2 cụm (dòng 5) làm sai công thức "L + 1 cụm". **Hạn chế:** TGap (Eq. 6) luôn chọn một vị trí i ≥ 1, nên L ≥ 1 và thuật toán không bao giờ trả về đúng 1 cụm (trừ khi không có TGap hợp lệ, P1). Xem mục 5. |
-| **[mở 3]** Các trường hợp hòa | (a) Hai cụm cùng khối lượng là láng giềng gần nhất của nhau: chỉ lưu **một** kết nối cho cặp đó. (b) Nhiều láng giềng cách đều: chọn cụm có chỉ số nhỏ nhất. (c) Hòa khi sắp τ, hòa TGap, τ̇ᵢ₊₁ = 0, Large_C rỗng: dùng các chính sách P1–P6, định nghĩa trong docstring đầu file `src/torque_cut.py` (mục "CHÍNH SÁCH NHÓM TỰ CHỌN"). Báo cáo và ablation dùng đúng tên P1–P6 đó; chính sách mới đánh số tiếp từ P7 (mục 5). | Không lưu trùng thì G vẫn là cây. Các quy tắc chọn theo chỉ số giúp kết quả tái lập được. |
+| **[mở 3]** Các trường hợp hòa | (a) Hai cụm cùng khối lượng là láng giềng gần nhất của nhau: chỉ lưu **một** kết nối cho cặp đó. (b) Nhiều láng giềng cách đều: chọn cụm có chỉ số nhỏ nhất. (c) Hòa khi sắp τ, hòa TGap, τ̇ᵢ₊₁ = 0, Large_C rỗng: dùng các chính sách P1–P6, định nghĩa trong docstring đầu file `src/torque_cut.py` (mục "CHÍNH SÁCH NHÓM TỰ CHỌN"). Báo cáo và ablation dùng đúng tên P1–P6 đó; chính sách mới đánh số tiếp từ P7 (mục 5), chọn qua tham số `cut_policy` = `"paper"` (mặc định) | `"p7a"` | `"p7b"` của `torque_cut` và `torque_clustering`. | Không lưu trùng thì G vẫn là cây. Các quy tắc chọn theo chỉ số giúp kết quả tái lập được. |
 | **[mở 4]** Nhiễu và cách tính metric | Trong mỗi cụm φₖ, thành phần lớn nhất sau khi cắt Halo_C là lõi; các thành phần còn lại là halo, nhãn `-1`. **Bảng kết quả chính tính ACC/NMI/ARI trên φ** (mọi điểm đều có nhãn cụm). Bảng phụ báo số điểm halo và metric khi loại điểm halo (`exclude_noise=True` trong `src/metrics.py`). | Bài báo so sánh trên phân hoạch cuối; tách bảng phụ để không trộn hai cách tính. |
 
 Mọi quyết định trong bảng này phải được nhắc lại trong mục Method của báo cáo (R03/R04) như lựa chọn của nhóm, không phải của bài báo.
@@ -71,10 +71,11 @@ tree = build_tree(X)            # C03
 # E = n - 1 (cây khung, theo [mở 2] và [mở 3a])
 
 result = torque_cut(tree.n_nodes, tree.src, tree.dst, tree.M, tree.D,
-                    candidate=None)  # [mở 1]: mặc định mọi kết nối
+                    candidate=None,       # [mở 1]: mặc định mọi kết nối
+                    cut_policy="paper")   # [mở 3c]: "p7a" | "p7b" cho ablation T05
 ```
 
-Hàm tiện dụng `torque_clustering(X, n_clusters=None)` trong `src/torque.py` gọi hai bước trên và trả về `labels` (φ) và `labels_noise` (φ, riêng điểm halo mang nhãn `-1` theo [mở 4]).
+Hàm tiện dụng `torque_clustering(X, n_clusters=None, candidate="all", cut_policy="paper")` trong `src/torque.py` gọi hai bước trên và trả về `labels` (φ) và `labels_noise` (φ, riêng điểm halo mang nhãn `-1` theo [mở 4]).
 Bản dữ liệu lớn (C05) dùng cùng interface, chỉ thay cách tìm cụm gần nhất (đồ thị kNN + MST).
 
 ## 5. Kiểm tra sau khi cài C03 (dữ liệu tổng hợp, 100 seed mỗi bộ)
