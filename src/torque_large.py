@@ -3,7 +3,8 @@
 Cơ sở (docs/P03_quy_tac_gop.md, nhận xét 6c): cây gộp G của ``build_tree`` là cây khung
 nhỏ nhất (MST) của đồ thị khoảng cách đầy đủ. Hơn nữa, với mọi phân hoạch thành cụm,
 cặp mẫu gần nhất giữa một cụm Γ và phần còn lại là cạnh nhỏ nhất cắt ngang lát cắt
-(Γ, V \\ Γ), và cạnh đó luôn thuộc MST (tính chất lát cắt). Do đó láng giềng gần nhất
+(Γ, V \\ Γ), và cạnh đó thuộc MST (tính chất lát cắt; khi có khoảng cách bằng nhau thì MST
+luôn chứa một cạnh có cùng độ dài nhỏ nhất đó). Do đó khoảng cách tới láng giềng gần nhất
 Γ^N của mọi cụm, ở mọi tầng, tìm được chỉ bằng các cạnh MST. Cách làm:
 
 1. ``mst_knn``: dựng MST Euclid chính xác bằng Borůvka. Mỗi vòng, cạnh nhỏ nhất ra
@@ -71,11 +72,13 @@ def mst_knn(X, k: int = 10):
     cùng tổng độ dài.
     """
     X = _check_X(X)
+    if k < 1:
+        raise ValueError("k phải >= 1")
     n = X.shape[0]
     if n == 1:
         e = np.zeros(0, dtype=np.int64)
         return e, e.copy(), np.zeros(0)
-    k = int(max(1, min(k, n - 1)))
+    k = int(min(k, n - 1))
     tree = cKDTree(X)
     kd, ki = _knn(tree, X, k)
     rows = np.arange(n)

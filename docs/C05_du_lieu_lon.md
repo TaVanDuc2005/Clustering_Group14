@@ -10,7 +10,7 @@ Hai nhận xét (xem `docs/P03_quy_tac_gop.md`, mục 6c):
 
 1. Cây gộp G của Torque Clustering là **cây khung nhỏ nhất (MST)** của đồ thị khoảng cách đầy đủ.
 2. Ở bất kỳ tầng nào, cặp mẫu gần nhất giữa một cụm Γ và phần còn lại là cạnh nhỏ nhất cắt ngang lát cắt (Γ, V \ Γ).
-   Theo tính chất lát cắt, cạnh đó **luôn thuộc MST**.
+   Theo tính chất lát cắt, cạnh đó **thuộc MST** khi các khoảng cách đôi một khác nhau. Khi có hòa, MST luôn chứa một cạnh có cùng độ dài nhỏ nhất đó, nhưng có thể là cạnh khác (mục 2).
 
 Từ đó, láng giềng gần nhất Γᴺ của mọi cụm, ở mọi tầng, tìm được chỉ bằng n − 1 cạnh MST.
 Không cần xét lại mọi cặp điểm. Thuật toán có hai bước:
@@ -36,6 +36,7 @@ Nhưng bản lớn chỉ thấy các cạnh MST, nên **tập láng giềng hòa
 | Lưới 20 × 20 | 399 cụm so với 28 cụm |
 | `make_blobs` 300 điểm, 3 tâm, `std=0.8`, làm tròn số nguyên, seed 0–9 | Số cụm khác ở 2/10 seed; ARI giữa hai bản thấp nhất 0,087 |
 | 40 điểm ngẫu nhiên, mỗi điểm lặp 2, 3 hoặc 10 lần | M và D giống nhau |
+| Iris (150 × 4), Digits (1 797 × 64) của sklearn | Cây lưu khác nhau (Digits khác cả M), nhưng nhãn cuối cùng giống nhau |
 
 **Hệ quả cho thực nghiệm:** dữ liệu số nguyên, dạng lưới hoặc đã làm tròn dễ gặp trường hợp này.
 Trong cùng một thí nghiệm (T01, T05), chỉ dùng **một** bản cài đặt cho mọi biến thể, và ghi rõ dùng bản nào trong báo cáo (T04).
@@ -44,7 +45,7 @@ Trong cùng một thí nghiệm (T01, T05), chỉ dùng **một** bản cài đ�
 
 - 12 bộ dữ liệu ngẫu nhiên (không có hòa) × `mass_rule` bật/tắt: cây giống hệt `build_tree`.
 - k ∈ {1, 2, 7, 50, 1000}: cùng một cây.
-- Nhánh KD-tree phần bù: ép chạy bằng cách hạ ngưỡng, vẫn cho cùng cây. Đổi kích thước khối truy vấn cũng cho cùng cây.
+- Nhánh KD-tree phần bù: chạy với ngưỡng thật (hai cụm 1 500 điểm cách xa) và với ngưỡng hạ thấp, đều cho cùng cây. Đổi kích thước khối truy vấn cũng cho cùng cây.
 - Dữ liệu có hòa (lưới, blobs làm tròn): cây khung hợp lệ, cùng tập độ dài cạnh với `build_tree`. Điểm trùng × 2, 3, 10: M và D cũng giống.
 - Tổng độ dài MST khớp `scipy.sparse.csgraph.minimum_spanning_tree`.
 - Nhãn cuối cùng (kể cả nhãn nhiễu) giống `torque_clustering` với `candidate` = `"all"`, `"layer>=1"` và `cut_policy` = `"paper"`, `"p7a"`, `"p7b"`.
@@ -75,6 +76,13 @@ Trong lúc làm C05, `noise_labels` (C03) được viết lại dạng vector h�
 
 ## 5. Giới hạn
 
-- KD-tree hiệu quả với số chiều thấp đến trung bình (khoảng ≤ 20). Với dữ liệu nhiều chiều (ảnh, embedding), nên giảm chiều trước (PCA), hoặc chấp nhận chạy chậm hơn. Kết quả vẫn chính xác.
+- Chậm dần khi số chiều tăng, vì KD-tree kém hiệu quả ở nhiều chiều. Bảng dưới dùng `make_blobs(n, n_features=d, centers=5, random_state=0)`, `k=10`, mỗi ô chạy một lần:
+
+  | n | d = 2 | 10 | 20 | 50 | 200 |
+  |---:|---:|---:|---:|---:|---:|
+  | 5 000 | 0,1 s | 1,9 s | 2,1 s | 2,9 s | 11,5 s |
+  | 20 000 | 0,5 s | 5,2 s | 14,0 s | 27,1 s | 258 s |
+
+  Với ảnh hoặc embedding lớn (T02), cần tính trước thời gian chạy. Giảm chiều (PCA) giúp nhanh hơn nhưng làm đổi khoảng cách, nên đổi cả kết quả: phải ghi rõ nếu dùng.
 - Chỉ hỗ trợ khoảng cách Euclid. Đầu vào là ma trận khoảng cách thì dùng `build_tree(dist=...)`.
-- Dữ liệu gồm nhiều cụm lớn cách xa nhau làm các vòng Borůvka cuối phải dựng KD-tree phần bù. Mỗi lần tốn O(n log n), nhưng chỉ có vài thành phần ở các vòng đó.
+- Dữ liệu gồm nhiều cụm lớn cách xa nhau làm các vòng Borůvka cuối phải dựng KD-tree phần bù. Mỗi lần dựng tốn O(n log n).

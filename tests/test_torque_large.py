@@ -71,6 +71,14 @@ def test_complement_tree_path(monkeypatch):
     _same_tree(build_tree(X), build_tree_large(X, k=1))
 
 
+def test_complement_tree_path_default_threshold():
+    # Hai cụm xa nhau, mỗi cụm lớn hơn _MAX_K điểm: nhánh phần bù chạy với ngưỡng thật.
+    rng = np.random.default_rng(0)
+    X = np.vstack([rng.normal(size=(1500, 2)), rng.normal(size=(1500, 2)) + 100])
+    assert len(X) // 2 > TL._MAX_K
+    _same_tree(build_tree(X), build_tree_large(X))
+
+
 def test_query_blocks_do_not_change_result(monkeypatch):
     X = _data(4)
     expected = build_tree(X)
@@ -137,6 +145,9 @@ def test_small_and_invalid_inputs():
         build_tree_large([[0.0, np.nan], [1.0, 2.0]])
     with pytest.raises(ValueError):
         torque_clustering_large(np.zeros((5, 2)), candidate="sai")
+    for k in (0, -3):
+        with pytest.raises(ValueError, match="k phải"):
+            build_tree_large(np.zeros((5, 2)), k=k)
 
 
 def test_larger_data_runs():
