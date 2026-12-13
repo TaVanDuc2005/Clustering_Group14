@@ -8,14 +8,17 @@ cặp mẫu gần nhất giữa một cụm Γ và phần còn lại là cạnh 
 
 1. ``mst_knn``: dựng MST Euclid chính xác bằng Borůvka. Mỗi vòng, cạnh nhỏ nhất ra
    khỏi mỗi thành phần được tìm trong danh sách k láng giềng gần nhất (KD-tree). Nếu
-   chưa đủ chứng cứ (mọi láng giềng trong danh sách đều cùng thành phần), dựng KD-tree
-   trên phần bù của thành phần đó để tìm chính xác. Bộ nhớ O(n k).
+   chưa đủ chứng cứ (mọi láng giềng trong danh sách đều cùng thành phần), hỏi lại với k
+   tăng dần, rồi tới KD-tree trên phần bù của thành phần đó. Danh sách kNN tốn O(n k);
+   các lượt hỏi lại chia khối, mỗi khối tối đa ``_QUERY_BLOCK`` phần tử.
 2. ``build_tree_large``: lặp lại các tầng gộp (Eq. 1-4) nhưng chỉ xét n - 1 cạnh MST.
-   Mỗi tầng tốn O(n log n) (một lần sắp xếp), số tầng O(log n).
+   Mỗi tầng tốn O(n log n) (một lần sắp xếp).
 
 Khi mọi khoảng cách cặp đều khác nhau, kết quả trùng với ``torque.build_tree`` (cùng
-cạnh, cùng M, D, tầng, cùng thứ tự). Khi có khoảng cách bằng nhau, MST có thể không duy
-nhất nên cặp (p, q) được lưu có thể khác, nhưng tổng độ dài cạnh vẫn bằng nhau.
+cạnh, cùng M, D, tầng, cùng thứ tự). KHI CÓ KHOẢNG CÁCH BẰNG NHAU (dữ liệu lưới, số
+nguyên, đã làm tròn), kết quả có thể khác: bản này chỉ thấy các láng giềng hòa nằm trên
+MST, nên có thể chọn cụm khác, kéo theo thứ tự gộp, M, số cụm và nhãn khác. Cây vẫn là
+cây khung có cùng tổng độ dài. Xem docs/C05_du_lieu_lon.md mục 2.
 
 Quy tắc hòa khi chọn láng giềng giống ``build_tree`` ([mở 3b]): khoảng cách nhỏ nhất,
 rồi cụm có chỉ số nhỏ nhất, rồi cặp (p, q) theo thứ tự từ điển (trong số các cạnh MST).
@@ -30,6 +33,7 @@ from scipy.spatial import cKDTree
 from torque import TorqueResult, TorqueTree, _components, noise_labels
 from torque_cut import torque_cut
 
+_QUERY_BLOCK = 2_000_000  # số phần tử (điểm x láng giềng) tối đa của một lượt hỏi lại, để giới hạn RAM
 _MAX_K = 1024  # quá số láng giềng này thì chuyển sang KD-tree trên phần bù của thành phần
 
 
@@ -63,7 +67,8 @@ def mst_knn(X, k: int = 10):
     """MST Euclid chính xác của X bằng Borůvka tăng tốc bằng kNN.
 
     Trả về ``(u, v, w)``: n - 1 cạnh, ``w`` là độ dài Euclid (chưa bình phương).
-    ``k`` chỉ ảnh hưởng tốc độ, không ảnh hưởng kết quả.
+    ``k`` chỉ ảnh hưởng tốc độ; khi có khoảng cách bằng nhau thì có thể ra một MST khác
+    cùng tổng độ dài.
     """
     X = _check_X(X)
     n = X.shape[0]
@@ -117,17 +122,26 @@ def mst_knn(X, k: int = 10):
                     dd, jj = cKDTree(X[others]).query(X[pts], k=1, workers=-1)
                     cd[pts], cq[pts] = dd, others[jj]
                     break
-                dd, jj = tree.query(X[pts], k=kk)
-                out = comp[jj] != c
-                found = out.any(axis=1)
-                f = out[found].argmax(axis=1)
-                fp = pts[found]
-                cd[fp] = dd[found][np.arange(fp.size), f]
-                cq[fp] = jj[found][np.arange(fp.size), f]
-                if fp.size:
-                    best = min(best, cd[fp].min())
+                step = max(1, _QUERY_BLOCK // kk)
+                rest_pts, rest_lower = [], []
+                for s in range(0, pts.size, step):
+                    block = pts[s:s + step]
+                    block = block[lower[s:s + step] < best]   # best có thể đã giảm ở khối trước
+                    if not block.size:
+                        continue
+                    dd, jj = tree.query(X[block], k=kk)
+                    out = comp[jj] != c
+                    found = out.any(axis=1)
+                    f = out.argmax(axis=1)[found]
+                    fp = block[found]
+                    cd[fp], cq[fp] = dd[found, f], jj[found, f]
+                    if fp.size:
+                        best = min(best, cd[fp].min())
+                    rest_pts.append(block[~found]); rest_lower.append(dd[~found, -1])
                 # kk = size + 1 thì chắc chắn đã tìm thấy, nên vòng lặp luôn dừng.
-                pts, lower = pts[~found], dd[~found, -1]
+                if not rest_pts:
+                    break
+                pts, lower = np.concatenate(rest_pts), np.concatenate(rest_lower)
 
         # 4) Cạnh nhỏ nhất của mỗi thành phần; hòa: cặp (min, max) nhỏ nhất theo thứ tự từ điển.
         valid = cq >= 0
@@ -159,14 +173,15 @@ def mst_knn(X, k: int = 10):
 
 
 def build_tree_large(X, *, k: int = 10, mass_rule: bool = True) -> TorqueTree:
-    """Như ``torque.build_tree`` nhưng chỉ xét cạnh MST (bộ nhớ O(n k), không có ma trận n x n).
+    """Như ``torque.build_tree`` nhưng chỉ xét cạnh MST (không có ma trận n x n).
 
     Tham số
     -------
     X : array (n, d)
         Dữ liệu; khoảng cách Euclid.
     k : int
-        Số láng giềng dùng để tăng tốc Borůvka (không đổi kết quả).
+        Số láng giềng dùng để tăng tốc Borůvka (không đổi kết quả nếu không có khoảng cách
+        bằng nhau).
     mass_rule : bool
         Như ``build_tree``: False bỏ điều kiện khối lượng Eq. (1) (ablation T05).
     """

@@ -71,28 +71,54 @@ def test_complement_tree_path(monkeypatch):
     _same_tree(build_tree(X), build_tree_large(X, k=1))
 
 
-def test_duplicate_points():
-    # Có khoảng cách bằng nhau: MST không duy nhất, nhưng vẫn là cây khung có tổng độ dài nhỏ nhất.
+def test_query_blocks_do_not_change_result(monkeypatch):
+    X = _data(4)
+    expected = build_tree(X)
+    for block in (1, 50):
+        monkeypatch.setattr(TL, "_QUERY_BLOCK", block)
+        _same_tree(expected, build_tree_large(X, k=1))
+
+
+def _tied_data():
+    from sklearn.datasets import make_blobs
+    grid = np.array([(i, j) for i in range(20) for j in range(20)], dtype=float)
+    yield grid
+    for seed in range(10):
+        yield np.round(make_blobs(300, centers=3, cluster_std=0.8, random_state=seed)[0])
+
+
+def test_ties_give_spanning_tree_of_same_length():
+    # Có hòa: thứ tự gộp, M và số cụm CÓ THỂ khác build_tree (docs/C05_du_lieu_lon.md mục 2),
+    # nhưng cây luôn là cây khung và tập độ dài cạnh giống nhau (mọi MST có cùng tập độ dài).
+    for X in _tied_data():
+        a, b = build_tree(X), build_tree_large(X)
+        assert _is_spanning_tree(len(X), b.src, b.dst)
+        assert np.allclose(np.sort(a.D), np.sort(b.D))
+
+
+@pytest.mark.parametrize("repeat", [2, 3, 10])
+def test_duplicate_points(repeat):
+    # Điểm trùng: MST không duy nhất, nhưng trên dữ liệu này M và D vẫn giống build_tree.
     rng = np.random.default_rng(0)
-    X = np.repeat(rng.normal(size=(40, 2)), 3, axis=0)
+    X = np.repeat(rng.normal(size=(40, 2)), repeat, axis=0)
     u, v, w = mst_knn(X, k=2)
     assert _is_spanning_tree(len(X), u, v)
     # Không dùng scipy minimum_spanning_tree làm tham chiếu: nó coi ô bằng 0 là "không có cạnh".
     assert np.isclose(w.sum(), np.sqrt(build_tree(X).D).sum())
     t = build_tree_large(X)
-    assert t.src.size == len(X) - 1 and np.isclose(np.sqrt(t.D).sum(), w.sum())
+    ref = build_tree(X)
+    assert _is_spanning_tree(len(X), t.src, t.dst) and np.isclose(np.sqrt(t.D).sum(), w.sum())
+    assert np.allclose(np.sort(t.M), np.sort(ref.M)) and np.allclose(np.sort(t.D), np.sort(ref.D))
 
 
 @pytest.mark.parametrize("candidate", ["all", "layer>=1"])
-@pytest.mark.parametrize("cut_policy", ["paper", "p7a"])
+@pytest.mark.parametrize("cut_policy", ["paper", "p7a", "p7b"])
 def test_same_labels_as_torque_clustering(candidate, cut_policy):
     from sklearn.datasets import make_moons
     X, _ = make_moons(300, noise=0.05, random_state=11)
-    a = torque_clustering(X, candidate=candidate)
-    b = torque_clustering_large(X, candidate=candidate, cut_policy="paper")
+    a = torque_clustering(X, candidate=candidate, cut_policy=cut_policy)
+    b = torque_clustering_large(X, candidate=candidate, cut_policy=cut_policy)
     assert np.array_equal(a.labels, b.labels) and np.array_equal(a.labels_noise, b.labels_noise)
-    if cut_policy == "p7a":
-        assert torque_clustering_large(X, candidate=candidate, cut_policy="p7a").n_clusters == 2
 
 
 def test_known_k():
@@ -116,7 +142,7 @@ def test_small_and_invalid_inputs():
 def test_larger_data_runs():
     # 20 000 điểm: bản n x n cần ma trận 3.2 GB; bản này chỉ O(n k).
     from sklearn.datasets import make_blobs
-    X, y = make_blobs(20000, centers=4, cluster_std=0.5, random_state=0)
+    X, _ = make_blobs(20000, centers=4, cluster_std=0.5, random_state=0)
     r = torque_clustering_large(X, cut_policy="p7a")
     assert r.tree.src.size == len(X) - 1
     assert r.n_clusters >= 2

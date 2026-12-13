@@ -2,7 +2,7 @@
 
 Code: `src/torque_large.py`. Test: `tests/test_torque_large.py`.
 Bản gốc `build_tree` (C03) dựng ma trận khoảng cách n × n, nên bộ nhớ O(n²): với 20 000 điểm đã cần khoảng 3,2 GB.
-Bản C05 cho **cùng kết quả** nhưng chỉ cần bộ nhớ O(n·k).
+Bản C05 không dựng ma trận đó. Kết quả **trùng `build_tree` khi mọi khoảng cách cặp đều khác nhau**; khi có khoảng cách bằng nhau thì **có thể khác** (mục 2).
 
 ## 1. Ý tưởng
 
@@ -17,41 +17,58 @@ Không cần xét lại mọi cặp điểm. Thuật toán có hai bước:
 
 | Bước | Hàm | Cách làm | Chi phí |
 |---|---|---|---|
-| 1. Dựng MST chính xác | `mst_knn(X, k)` | Borůvka. Mỗi vòng, cạnh nhỏ nhất ra khỏi mỗi thành phần được tìm trong danh sách k láng giềng (KD-tree). Nếu chưa đủ chứng cứ thì tăng k (×4) và bỏ các điểm đã chắc chắn không cho cạnh tốt hơn. Quá 1024 láng giềng thì dựng KD-tree trên phần bù của thành phần. | Số vòng O(log n) |
-| 2. Các tầng gộp | `build_tree_large(X, k, mass_rule)` | Như `build_tree` (Eq. 1–4), nhưng láng giềng của cụm i là cạnh MST nhỏ nhất đi ra khỏi i. | Mỗi tầng O(n log n), số tầng O(log n) |
+| 1. Dựng MST chính xác | `mst_knn(X, k)` | Borůvka. Mỗi vòng, cạnh nhỏ nhất ra khỏi mỗi thành phần được tìm trong danh sách k láng giềng (KD-tree). Nếu chưa đủ chứng cứ thì tăng k (×4) và bỏ các điểm đã chắc chắn không cho cạnh tốt hơn. Quá 1024 láng giềng thì dựng KD-tree trên phần bù của thành phần. | Số vòng O(log n); danh sách kNN tốn bộ nhớ O(n·k) |
+| 2. Các tầng gộp | `build_tree_large(X, k, mass_rule)` | Như `build_tree` (Eq. 1–4), nhưng láng giềng của cụm i là cạnh MST nhỏ nhất đi ra khỏi i. | Mỗi tầng O(n log n); đo được 7–16 tầng (mục 4) |
 
 **Chứng cứ đủ** cho một thành phần c: gọi d_k(p) là khoảng cách tới láng giềng thứ k của điểm p.
 Nếu mọi láng giềng trong danh sách của p đều nằm trong c, thì mọi điểm ngoài c cách p ít nhất d_k(p).
 Vì vậy, khi ứng viên tốt nhất của c không lớn hơn min d_k(p) của các điểm đó, ứng viên ấy chắc chắn là cạnh nhỏ nhất ra khỏi c.
-Tham số `k` chỉ ảnh hưởng tốc độ, **không ảnh hưởng kết quả**.
+Khi không có khoảng cách bằng nhau, tham số `k` chỉ ảnh hưởng tốc độ, không ảnh hưởng kết quả.
 
-## 2. Quy tắc hòa
+## 2. Khi có khoảng cách bằng nhau
 
-Giống `build_tree` ([mở 3b] trong `notation.md`): khoảng cách nhỏ nhất, rồi cụm láng giềng có chỉ số nhỏ nhất, rồi cặp (p, q) nhỏ nhất theo thứ tự từ điển.
-Khi mọi khoảng cách cặp đều khác nhau, kết quả **trùng hoàn toàn** với `build_tree`: cùng cạnh, M, D, tầng và thứ tự cạnh.
-Khi có khoảng cách bằng nhau (ví dụ điểm trùng), MST có thể không duy nhất. Khi đó cặp (p, q) được lưu có thể khác, nhưng cây vẫn là MST.
+Quy tắc chọn giống `build_tree` ([mở 3b] trong `notation.md`): khoảng cách nhỏ nhất, rồi cụm láng giềng có chỉ số nhỏ nhất, rồi cặp (p, q) nhỏ nhất theo thứ tự từ điển.
+Nhưng bản lớn chỉ thấy các cạnh MST, nên **tập láng giềng hòa nhỏ hơn** và cụm được chọn có thể khác. Từ đó thứ tự gộp, M, số cụm và nhãn đều có thể khác.
+Điều không đổi: cây luôn là cây khung, và tập độ dài cạnh (nên cả tổng độ dài) giống `build_tree`.
+
+| Dữ liệu | `build_tree` so với `build_tree_large` (chính sách `"paper"`) |
+|---|---|
+| Lưới 20 × 20 | 399 cụm so với 28 cụm |
+| `make_blobs` 300 điểm, 3 tâm, `std=0.8`, làm tròn số nguyên, seed 0–9 | Số cụm khác ở 2/10 seed; ARI giữa hai bản thấp nhất 0,087 |
+| 40 điểm ngẫu nhiên, mỗi điểm lặp 2, 3 hoặc 10 lần | M và D giống nhau |
+
+**Hệ quả cho thực nghiệm:** dữ liệu số nguyên, dạng lưới hoặc đã làm tròn dễ gặp trường hợp này.
+Trong cùng một thí nghiệm (T01, T05), chỉ dùng **một** bản cài đặt cho mọi biến thể, và ghi rõ dùng bản nào trong báo cáo (T04).
 
 ## 3. Kiểm chứng
 
-- 12 bộ dữ liệu ngẫu nhiên × `mass_rule` bật/tắt: cây giống hệt `build_tree`.
+- 12 bộ dữ liệu ngẫu nhiên (không có hòa) × `mass_rule` bật/tắt: cây giống hệt `build_tree`.
 - k ∈ {1, 2, 7, 50, 1000}: cùng một cây.
-- Nhánh KD-tree phần bù: ép chạy bằng cách hạ ngưỡng, vẫn cho cùng cây.
+- Nhánh KD-tree phần bù: ép chạy bằng cách hạ ngưỡng, vẫn cho cùng cây. Đổi kích thước khối truy vấn cũng cho cùng cây.
+- Dữ liệu có hòa (lưới, blobs làm tròn): cây khung hợp lệ, cùng tập độ dài cạnh với `build_tree`. Điểm trùng × 2, 3, 10: M và D cũng giống.
 - Tổng độ dài MST khớp `scipy.sparse.csgraph.minimum_spanning_tree`.
-- Nhãn cuối cùng (kể cả nhãn nhiễu) giống `torque_clustering` với `candidate` = `"all"` và `"layer>=1"`.
+- Nhãn cuối cùng (kể cả nhãn nhiễu) giống `torque_clustering` với `candidate` = `"all"`, `"layer>=1"` và `cut_policy` = `"paper"`, `"p7a"`, `"p7b"`.
 
-## 4. Thời gian chạy
+## 4. Thời gian và bộ nhớ
 
-Dữ liệu: `make_blobs(n, centers=5)`, 2 chiều, một luồng Python, cùng máy. Thời gian chỉ tính bước dựng cây.
+Cấu hình: `make_blobs(n, centers=5, cluster_std=std, random_state=0)`, 2 chiều, `k=10`, chỉ tính bước dựng cây, mỗi ô chạy một lần.
+Máy: Windows 11, CPU Intel 16 luồng, RAM 16 GB. Một phần truy vấn KD-tree chạy đa luồng (`workers=-1`).
+RAM là phần tăng thêm ở đỉnh so với trước khi gọi hàm, lấy mẫu mỗi 5 ms. Số liệu trên máy khác sẽ khác.
 
-| n | `build_tree` (n × n) | `build_tree_large` (k = 10) | Số tầng |
-|---:|---:|---:|---:|
-| 1 000 | 0,11 s | 0,03 s | 7 |
-| 2 000 | 0,42 s | 0,06 s | 10 |
-| 5 000 | 2,05 s | 0,14 s | 8 |
-| 20 000 | (cần ~3,2 GB) | 0,77 s | 13 |
-| 100 000 | – | 3,98 s | 13 |
-| 300 000 | – | 15,3 s | 15 |
-| 1 000 000 | – | 59,7 s | 16 |
+| n | `build_tree`, std 1,0 | `build_tree_large`, std 1,0 | `build_tree_large`, std 0,5 | Số tầng (std 1,0 / 0,5) |
+|---:|---:|---:|---:|---:|
+| 1 000 | 0,08 s | 0,03 s | 0,06 s | 7 / 7 |
+| 2 000 | 0,37 s | 0,05 s | 0,10 s | 10 / 8 |
+| 5 000 | 1,65 s; 290 MB | 0,15 s; 10 MB | 0,56 s; 27 MB | 8 / 9 |
+| 20 000 | – | 0,70 s; 49 MB | 1,61 s; 49 MB | 13 / 12 |
+| 50 000 | – | 1,79 s; 83 MB | 4,24 s; 80 MB | 12 / 13 |
+| 100 000 | – | 3,84 s; 102 MB | 15,1 s; 106 MB | 13 / 13 |
+| 200 000 | – | 10,1 s; 146 MB | 39,1 s; 152 MB | 15 / 14 |
+| 300 000 | – | 15,0 s; 184 MB | 35,4 s; 183 MB | 15 / 14 |
+| 1 000 000 | – | 62,8 s; 479 MB | chưa đo | 16 / – |
+
+Cụm càng chặt và xa nhau thì càng chậm: nhiều điểm nằm sâu trong thành phần phải hỏi lại với số láng giềng tăng 40 → 160 → 640.
+Các lượt hỏi lại được chia khối (tối đa 2 triệu phần tử mỗi khối) để giới hạn RAM. Trước khi chia khối, 200 000 điểm, 4 tâm, `std=0.5` tăng thêm 1,8 GB; sau khi chia còn 0,15 GB, cây không đổi.
 
 Bước cắt `torque_cut` (C04) đã chạy trên n − 1 cạnh nên không cần sửa.
 Trong lúc làm C05, `noise_labels` (C03) được viết lại dạng vector hóa. Bản cũ lặp theo từng cụm nên tốn O(K·n), rất chậm khi lỗi đuôi TSCL làm K ≈ n.

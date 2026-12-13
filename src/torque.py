@@ -6,7 +6,7 @@ Bước cắt cạnh (Eq. 5-10, dòng 12-18) nằm ở ``torque_cut.py`` (C04).
 
 Bản này dùng ma trận khoảng cách đầy đủ n x n (bộ nhớ O(n^2)), phù hợp tới vài nghìn
 mẫu. Bản cho dữ liệu lớn (kNN + MST, task C05) nằm ở ``torque_large.py``, cho cùng
-``TorqueTree`` với bộ nhớ O(n k).
+``TorqueTree`` mà không cần ma trận n x n (lưu ý khi có khoảng cách bằng nhau, xem file đó).
 
 Lựa chọn của nhóm (bài báo không quy định, xem docs/notation.md mục 3):
 * Khoảng cách Euclid; khoảng cách giữa hai cụm là min giữa hai thành viên (Eq. 4 / §2.2).
