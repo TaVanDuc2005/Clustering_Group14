@@ -76,7 +76,7 @@ result = torque_cut(tree.n_nodes, tree.src, tree.dst, tree.M, tree.D,
 ```
 
 Hàm tiện dụng `torque_clustering(X, n_clusters=None, candidate="all", cut_policy="paper")` trong `src/torque.py` gọi hai bước trên và trả về `labels` (φ) và `labels_noise` (φ, riêng điểm halo mang nhãn `-1` theo [mở 4]).
-Bản dữ liệu lớn (C05) dùng cùng interface, chỉ thay cách tìm cụm gần nhất (đồ thị kNN + MST).
+Bản dữ liệu lớn (C05): `build_tree_large(X, k=10)` và `torque_clustering_large(X, ...)` trong `src/torque_large.py`, cùng interface, chỉ thay cách tìm cụm gần nhất (kNN + MST). Khi có khoảng cách bằng nhau, kết quả có thể khác `build_tree`; xem `docs/C05_du_lieu_lon.md` mục 2.
 
 ## 5. Kiểm tra sau khi cài C03 (dữ liệu tổng hợp, 100 seed mỗi bộ)
 
