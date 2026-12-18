@@ -137,10 +137,16 @@ def _(
     datasets,
     metrics,
     np,
+    plots,
     time,
     torque,
     tracking,
 ):
+    def cluster_panel(ds, result):
+        """(tiêu đề, X, nhãn) để vẽ; chỉ bộ Noisy vẽ riêng điểm nhiễu, lý do ở mục 4."""
+        labels = result.labels_noise if ds.name == "noisy" else result.labels
+        return f"{ds.spec.paper_name} (K = {result.n_clusters})", ds.X, labels
+
     def run_one(ds):
         """Chạy một dataset, ghi log, trả về kết quả và độ đo."""
         params = {"candidate": CANDIDATE, "cut_policy": CUT_POLICY, "metric": ds.metric}
@@ -159,10 +165,11 @@ def _(
             scores["n_clusters_true"] = ds.n_clusters
             scores["noise_fraction"] = float(np.mean(result.labels_noise == torque.NOISE_LABEL))
             run.log_evaluation(scores, runtime_sec=seconds)
+            run.log_figure("clusters", plots.cluster_grid([cluster_panel(ds, result)], panel=5))
         return {"ds": ds, "result": result, "scores": scores, "seconds": seconds}
 
     runs = [run_one(ds) for ds in datasets]
-    return (runs,)
+    return cluster_panel, runs
 
 
 @app.cell(hide_code=True)
@@ -303,12 +310,8 @@ def _(mo):
 
 
 @app.cell
-def _(ROOT, plots, runs):
-    figure = plots.cluster_grid(
-        (f"{r['ds'].spec.paper_name} (K = {r['result'].n_clusters})", r["ds"].X,
-         r["result"].labels_noise if r["ds"].name == "noisy" else r["result"].labels)
-        for r in runs
-    )
+def _(ROOT, cluster_panel, plots, runs):
+    figure = plots.cluster_grid(cluster_panel(r["ds"], r["result"]) for r in runs)
     figure.savefig(ROOT / "figures" / "01_synthetic.png", dpi=200)
     figure
     return
