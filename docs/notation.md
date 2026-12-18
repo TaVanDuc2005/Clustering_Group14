@@ -95,6 +95,8 @@ Bản đầu của mục này dùng 20 seed và kết luận nghiêng về `laye
 Bổ sung (10 seed): 3 blobs + 30 điểm nhiễu đều: `"all"` bắt 79% nhiễu, báo nhầm 1%; `"layer>=1"` chỉ bắt 55%.
 1 blob 200 điểm (đúng phải là 1 cụm): `"all"` ra 194–199 cụm; `"all"` + P7 ra 7–18 cụm.
 
+- **Cập nhật 18/12/2026:** thực nghiệm chính T01, T02 dùng `candidate="layer>=1"` + `cut_policy="paper"` (nhóm đã thống nhất ở PR #11, lý do ở `docs/targets.md` mục 4 và 5).
+  Mặc định của hàm vẫn là `"all"`, nên notebook phải truyền tham số này rõ ràng. Nhận xét dưới đây dựa trên dữ liệu tự sinh.
 - **Giữ mặc định `candidate="all"`.** Tổng số lần đúng K gần như bằng `"layer>=1"` (247 so với 249), tốt hơn rõ trên bộ mất cân bằng
   (40 so với 29) và bắt nhiễu tốt hơn nhiều. Lý do: với `"layer>=1"`, các cạnh tầng 0 (mọi điểm nối vào láng giềng gần nhất) không bao giờ bị cắt,
   nên điểm ngoại lai và cụm nhỏ không tách ra được.

@@ -3,6 +3,7 @@ scipy
 scikit-learn
 networkx
 marimo
+nbformat  # cần cho "marimo export ipynb"
 wandb
 pytest
 # Chờ thầy xác nhận được dùng (xem README, mục "Lưu ý thư viện")

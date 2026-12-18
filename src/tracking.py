@@ -156,10 +156,14 @@ class Tracker:
                 self._run.summary[k] = v
 
     def log_evaluation(self, scores: dict, runtime_sec: float | None = None) -> dict:
-        """Nhận dict từ ``metrics.evaluate`` và ghi dưới tên chuẩn của nhóm."""
+        """Nhận dict từ ``metrics.evaluate`` và ghi dưới tên chuẩn của nhóm.
+
+        Ghi cả vào history (tab Charts của W&B chỉ vẽ history) lẫn summary (bảng Runs).
+        """
         out = {METRIC_KEYS[k]: v for k, v in scores.items() if k in METRIC_KEYS}
         if runtime_sec is not None:
             out["runtime_sec"] = float(runtime_sec)
+        self.log(out)
         self.log_summary(out)
         return out
 
@@ -170,6 +174,20 @@ class Tracker:
             import wandb  # type: ignore
 
             self._run.log({name: wandb.Table(columns=list(columns), data=rows)})
+
+    def log_figure(self, name: str, figure) -> None:
+        """Ghi một ``matplotlib.figure.Figure`` lên W&B dạng ảnh PNG (bản JSON cục bộ không lưu ảnh)."""
+        if self._run is None:
+            return
+        import io
+
+        import wandb  # type: ignore
+        from PIL import Image  # đi kèm matplotlib
+
+        buffer = io.BytesIO()
+        figure.savefig(buffer, format="png", dpi=150)
+        buffer.seek(0)
+        self._run.log({name: wandb.Image(Image.open(buffer))})
 
     @contextmanager
     def timed(self, key: str = "runtime_sec"):

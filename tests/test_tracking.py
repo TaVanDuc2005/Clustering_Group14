@@ -45,8 +45,35 @@ def test_disabled_run_writes_local_json():
             data = json.load(f)
         assert data["config"]["seed"] == 7 and data["config"]["params"] == {"policy": "literal"}
         assert out["ext/acc"] == 1.0 and data["summary"]["ext/nmi"] == 1.0
-        assert "runtime_sec" in data["summary"] and data["history"][0]["loss"] == 0.5
+        assert "runtime_sec" in data["summary"] and data["history"][-1]["loss"] == 0.5
+        assert data["history"][0]["ext/acc"] == 1.0
         assert data["tables"]["t"]["rows"] == [[1, 2]]
+
+
+class _FakeRun:
+    """Thay cho run W&B thật: ghi lại những gì được gửi đi."""
+
+    def __init__(self):
+        self.logged, self.summary = [], {}
+
+    def log(self, data, step=None):
+        self.logged.append(data)
+
+    def finish(self):
+        pass
+
+
+def test_evaluation_goes_to_charts_and_summary():
+    # Tab Charts của W&B chỉ vẽ dữ liệu gửi bằng run.log, không vẽ summary.
+    run = _FakeRun()
+    tr = T.Tracker("r", {}, run=run, local_dir=None)
+    tr.log_evaluation({"acc": 0.5, "n_clusters_pred": 3}, runtime_sec=1)
+    expected = {"ext/acc": 0.5, "n_clusters_pred": 3, "runtime_sec": 1.0}
+    assert run.logged == [expected] and run.summary == expected
+
+
+def test_log_figure_without_wandb_is_noop():
+    T.Tracker("r", {}, run=None, local_dir=None).log_figure("f", object())
 
 
 def test_missing_wandb_falls_back_to_local():
