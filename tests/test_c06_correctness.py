@@ -45,3 +45,18 @@ def test_hand_8_known_three_clusters():
 
     assert result.n_clusters == 3
     assert result.labels.tolist() == [0, 0, 0, 0, 1, 1, 1, 2]
+
+def test_hand_8_automatic_cluster_selection():
+    layer_result = torque_clustering(
+        X_HAND_8,
+        candidate="layer>=1",
+        cut_policy="paper",
+    )
+    all_result = torque_clustering(
+        X_HAND_8,
+        candidate="all",
+        cut_policy="paper",
+    )
+
+    assert layer_result.n_clusters == 2
+    assert all_result.n_clusters == 4

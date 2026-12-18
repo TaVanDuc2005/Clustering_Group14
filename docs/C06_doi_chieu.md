@@ -47,12 +47,23 @@ Các test trong `tests/test_c06_correctness.py` xác nhận:
 - Đồ thị cuối liên thông.
 - Số cụm theo từng tầng là `[8, 3, 2]`.
 - Số tầng gộp là 3.
-- Khi biết trước `K = 3`, kết quả gồm ba cụm:
-  `{0,1}`, `{3,4}` và `{8,9,10,20}`.
+- Khi biết trước `K = 3`, hai kết nối có torque lớn nhất là `256` và `100`.
+  Sau khi cắt, kết quả gồm ba cụm:
+  `{0,1,3,4}`, `{8,9,10}` và `{20}`.
+- Với cơ chế tự chọn số cụm:
+  - `candidate="layer>=1"` cho 2 cụm:
+    `{0,1,3,4}` và `{8,9,10,20}`.
+  - `candidate="all"` cho 4 cụm.
+
 ## 3. Đối chiếu với code MATLAB/Octave
-Trong phạm vi hiện tại, nhóm chưa có output chạy từ mã MATLAB/Octave gốc
-của tác giả. Vì vậy, phần kiểm tra này đối chiếu với phép tính tay độc lập
-dựa trên Eq. (1)–(5), không tuyên bố là đối chiếu trực tiếp với implementation
-gốc.
-Nhóm không sao chép mã MATLAB/Octave. Nếu nhận được output gốc sau này,
-có thể bổ sung bảng so sánh `M`, `D`, `τ`, số cụm và nhãn vào tài liệu này.
+Mã nguồn tác giả cung cấp bao gồm tệp `TorqueClustering.p`, là mã P-code
+của MATLAB. Tệp này không thể được thực thi bằng GNU Octave và cần môi
+trường MATLAB tương thích. Vì nhóm chưa có môi trường đó, C06 chưa bao gồm
+đối chiếu trực tiếp với kết quả chạy từ mã gốc.
+Thay vào đó, nhóm kiểm tra tính đúng đắn của cài đặt bằng phép tính độc lập
+dựa trên các quy tắc gộp và công thức Eq. (1)–(5) trong bài báo. Phép kiểm tra
+xác nhận các giá trị `M`, `D`, `τ`, số tầng gộp, số cạnh của cây và phân hoạch
+thu được trên ví dụ 8 điểm.
+Việc đối chiếu trực tiếp với mã MATLAB gốc được xem là hướng bổ sung khi có
+môi trường MATLAB phù hợp. Kết quả kiểm thử hiện tại không sử dụng hoặc sao
+chép mã nguồn của tác giả.
