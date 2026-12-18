@@ -143,11 +143,11 @@ Nhận xét:
 1. **Bài không nêu khoảng cách dùng cho dữ liệu thực.** Các bộ ghi "cosine" ở mục 2 lấy theo file `TorqueClustering_Run.m` của tác giả (chỉ đọc để biết cấu hình, không chép code). Khoảng cách ảnh hưởng rất lớn: RNA-seq với Euclid ra 84 cụm, CMU-PIE ra 2852 cụm (`all` + paper).
 2. **Cell-track:** script của tác giả dùng cosine, nhưng cosine cho 0,5466 / 0,9000, còn Euclid cho đúng số của bài. **Atom** không có trong script; Euclid khớp, cosine thì sai hẳn. Hai lựa chọn này do nhóm suy ra từ kết quả, phải nói rõ trong báo cáo.
 3. **Zoo** lệch đúng 1 mẫu (92/101 so với 93/101). Bộ này có 42 dòng trùng và nhiều khoảng cách bằng nhau, nên có thể do cách xử lý hòa; chưa xác nhận.
-4. **Haberman** có 23 dòng trùng và **Shuttle** chưa cấu hình nào khớp. Để lại cho T04 và C06.
+4. **Haberman** có 23 dòng trùng, chỉ khớp với `all` + P7a. **Shuttle** chưa cấu hình nào khớp ở thứ tự dòng gốc, và kết quả đổi khi đảo thứ tự dòng (`docs/C05_du_lieu_lon.md` mục 6). Haberman và Zoo thì không đổi. Nguyên nhân để lại cho T04 và C06.
 5. FLAME cũng có nhiều khoảng cách bằng nhau: cấu hình `all` đổi kết quả (64 hoặc 65 cụm) chỉ vì cách làm tròn khi tính khoảng cách. `layer>=1` không bị.
 
 ## 5. Việc cần nhóm chốt trước T01 và T02
 
 1. **Cấu hình chính.** Đề xuất dùng `candidate="layer>=1"` + `cut_policy="paper"` cho bảng kết quả chính: khớp nhiều nhất (14/17), giữ nguyên Eq. (6), và đúng với Table 1 của bài (không liệt kê kết nối giữa các mẫu đơn). `docs/notation.md` mục 3 đang chọn `"all"` dựa trên dữ liệu tự sinh, nên cần Hy đồng ý mới đổi.
 2. **Một cấu hình cho mọi bộ.** Không chọn cấu hình tốt nhất cho từng bộ. Các cấu hình còn lại đưa vào ablation T05. Vì đề xuất trên được chọn sau khi đã xem số của bài, báo cáo phải nói rõ điều đó.
-3. **Cosine cho dữ liệu lớn.** `build_tree_large` chỉ nhận Euclid, còn Shuttle (58000 điểm) cần cosine. Cách làm: chuẩn hóa mỗi dòng về độ dài 1 rồi chạy Euclid, sau đó thay D bằng D²/4, vì d_cos = d_euclid²/2. Đã so τ với bản n × n trên Soybean, Cell-track và RNA-seq: khớp (sai số tương đối dưới 1e-11).
+3. **Cosine cho dữ liệu lớn.** Đã xong ở PR #14: `torque_clustering_large(X, metric="cosine")`, xem `docs/C05_du_lieu_lon.md` mục 6.
