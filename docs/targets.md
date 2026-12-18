@@ -3,6 +3,10 @@
 Nguồn số: Table 2, 3A, 3B, 4 của bài báo (`paper/paper.pdf`, trang 9–10 theo số in trên trang).
 Bản máy đọc được, đủ 20 thuật toán: [`results/paper_targets.csv`](../results/paper_targets.csv).
 
+> **Lưu ý về phiên bản.** `paper/paper.pdf` là **bản thảo** (17 trang, đầu trang còn ghi "JOURNAL NAME, MANUSCRIPT ID", abstract trùng bản TechRxiv [10.36227/techrxiv.19691914](https://doi.org/10.36227/techrxiv.19691914.v2)), không phải bản in trên TPAMI (14 trang, tr. 5336–5349, abstract khác).
+> Mọi số mục tiêu, số bảng và số trang trong file này lấy từ bản thảo. Thực nghiệm ở bản in có thể khác: script công bố của tác giả chạy thêm YTF, MNIST 70k, CMU-PIE 11k, Reuters và tính thêm AMI, những thứ không có trong bản thảo.
+> Nhóm chưa đọc được bản in. Cần tải bản in rồi đối chiếu lại bảng số và công thức trước khi chạy T01, T02.
+
 ## 1. Phạm vi: Core
 
 Đề bài cho chọn Full (mọi thực nghiệm chính) hoặc Core (ít nhất 2 thực nghiệm quan trọng nhất, trong đó có bảng hoặc hình so sánh chính; phần còn lại thay bằng ablation hoặc thí nghiệm tự thiết kế).
@@ -99,7 +103,13 @@ SHA-256 (tải ngày 18/12/2026):
 | OFD-F100 | Không có trong bộ dữ liệu công bố, và bài dùng độ tương đồng riêng (Ref. [61]), không phải Euclid hay cosine. |
 | COIL-100 | 7200 × 49152, file txt 2,8 GB. Để dành, làm thêm nếu còn thời gian (mục tiêu: NMI 0,9720, ACC 0,8633, K_TC 129). |
 
-**Lưu ý cho T06:** dataset mới phải nằm ngoài bài. Phụ lục của bài đã dùng thêm 56 bộ; trong thư mục `supplement data` của tác giả có s1–s4, R15, D31, compound, banana, 2d-10c, zelnik2–5, lsun, tetra, chainlink, longsquare, square4, triangle2, diamond9, wingnut, cluto58k và nhiều bộ biểu hiện gen. Table 6 còn dùng COIL-20, COIL-40, UMIST, FRGC và Pendigits. Không chọn các bộ này.
+**Lưu ý cho T06:** dataset mới phải nằm ngoài bài. Mục 3.5 của bài dùng thêm 56 bộ. Trong thư mục `supplement data` của tác giả có:
+
+- dữ liệu hình học: 2d-10c, 2d-20c-no0, 2d-4c-no4, D31, DS-850, R15, banana, chainlink, cluto58k, compound, diamond9, ds4c2sc8, insect, longsquare, lsun, s1, s2, s3, s4, square4, tetra, triangle2, wingnut, zelnik2, zelnik3, zelnik4, zelnik5;
+- dữ liệu biểu hiện gen: alizadeh-2000-v2, alizadeh-2000-v3, armstrong-2002-v2, bittner-2000, golub-1999-v1, gordon-2002, laiho-2007, lapointe-2004-v1, liang-2005, nutt-2003-v3, pomeroy-2002-v1, shipp-2002-v1, tomlins-2006-v2, tomlins-2006, west-2001;
+- `samdata1` (không rõ tên gốc).
+
+Table 6 còn dùng COIL-20, COIL-40, UMIST, FRGC và Pendigits; script của tác giả chạy thêm YTF, MNIST 70k và Reuters. Không chọn các bộ này.
 
 ## 4. Chạy thử để kiểm tra mục tiêu có đạt được không
 
