@@ -82,9 +82,33 @@ Molab đang có waitlist; thầy cho phép nhóm chưa có tài khoản dùng **
 
 ## 5. Dữ liệu
 
-| Dataset | Phiên bản | Nguồn | SHA-256 (nếu dùng bản backup) |
-|---------|-----------|-------|-------------------------------|
-| … | … | … | … |
+Nguồn: dữ liệu do tác giả bài báo công bố, file `ALLdatasets_txt.tar` trên [Google Drive](https://drive.google.com/file/d/1cPz7KvnLCPx-j6nWOl-juOMTtIWlmW3Y/view) (link trong README của [JieYangBruce/TorqueClustering](https://github.com/JieYangBruce/TorqueClustering)), bản tải ngày 18/12/2026.
+
+| Dataset | Tên trong `src/data.py` | Kích thước | Khoảng cách | SHA-256 |
+|---------|-------------------------|-----------:|-------------|---------|
+| Highly overlapping | `highly_overlapping` | 5000 × 2 | euclidean | `6abb0f6d123a5eec223be723f056f1348a64cfd3237aeda0c3e10c8898f353a6` |
+| FLAME | `flame` | 240 × 2 | euclidean | `69489598682d18b0c70aaef33b41e197689077bda1200415b72088a0b5687a94` |
+| Spectral-path | `spectral_path` | 312 × 2 | euclidean | `96a971495c5c0b4f772e449587f932f2b94af67b2ddd660c080b15d2e4218820` |
+| Unbalanced | `unbalanced` | 2000 × 2 | euclidean | `8f73c7772dc4fa51fded1e5fb7bb511557cea125e18e17e83748b01c58cfe398` |
+| Noisy | `noisy` | 4000 × 2 | euclidean | `2443593ffc96371f84dfbb265d9ee13efbecb2d8ea512b0f892d465dd33c8bdc` |
+| Heterogeneous geometric | `heterogeneous_geometric` | 400 × 2 | euclidean | `db35b3f22ca1c706406ae9160480c04f99c405da639073bc8676d33a66e5fc0f` |
+| Multi-objective 1 | `multi_objective_1` | 1000 × 2 | euclidean | `ec53b17fe2f51307197a820e72edbd05f7fa496dd61675c5e261484a003c1a62` |
+| Multi-objective 2 | `multi_objective_2` | 1000 × 2 | euclidean | `318065c0d8e25d37bc02102acf9363e80c15c55ade10ca9e6c3063690ab1173e` |
+| Multi-objective 3 | `multi_objective_3` | 1500 × 2 | euclidean | `ab3a00ff7972185c19a6abf509fc1302966665af0fc3298fa33d753746c4197f` |
+| Shuttle | `shuttle` | 58000 × 9 | cosine | `a2d2682d3df0841ced5587a3067fe7137b2ef906e07581f984ecd07699b0fce5` |
+| RNA-seq | `rna_seq` | 801 × 20531 | cosine | `d325f25b64b885701b60419741b7dcb9d08d0f17d0fbb94fdf1910d7fc03fb82` |
+| Haberman | `haberman` | 306 × 3 | cosine | `b4b7a32586a5668f9f4d6dc8be9d1bc8cd4822523affb1f6b5bfc350681ef3e2` |
+| Zoo | `zoo` | 101 × 16 | cosine | `b831b790ff016d92afa732c41fc8e0ea6c5ea26ac223de50a7736d5816b910a5` |
+| Atom | `atom` | 800 × 3 | euclidean | `a3fddceace2446c943a090c6460c177ffad08f0192dba9affaa0f643d9210367` |
+| Soybean | `soybean` | 47 × 21 | cosine | `a93a695b96d0005272ea840cb70f24a9e7696e4f6798ddf3334ed746b54dc6a2` |
+| Cell-track | `cell_track` | 40 × 40 | euclidean | `646ed5a3a91de9a1190823126af987981cf3b1df8dc9919f4043d98ba7d0ff10` |
+| CMU-PIE | `cmu_pie` | 2856 × 1024 | cosine | `0183bf99d12b270014433702692359c376a9bc2b49e081639ec46ef98f8eb2f9` |
+
+```bash
+python src/data.py                 # liệt kê dataset và file nào đã có
+python src/data.py flame zoo       # tải vài bộ
+python src/data.py --all           # tải cả 17 bộ (khoảng 116 MB) vào data/raw/
+```
 
 Notebook tự tải và chuẩn bị dữ liệu (code trong notebook hoặc `src/data.py`). **Không commit file dữ liệu lớn** (> vài MB) vào repo.
 
