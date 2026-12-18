@@ -5,7 +5,7 @@ Bản máy đọc được, đủ 20 thuật toán: [`results/paper_targets.csv`
 
 > **Lưu ý về phiên bản.** `paper/paper.pdf` là **bản thảo** (17 trang, đầu trang còn ghi "JOURNAL NAME, MANUSCRIPT ID", abstract trùng bản TechRxiv [10.36227/techrxiv.19691914](https://doi.org/10.36227/techrxiv.19691914.v2)), không phải bản in trên TPAMI (14 trang, tr. 5336–5349, abstract khác).
 > Mọi số mục tiêu, số bảng và số trang trong file này lấy từ bản thảo. Thực nghiệm ở bản in có thể khác: script công bố của tác giả chạy thêm YTF, MNIST 70k, CMU-PIE 11k, Reuters và tính thêm AMI, những thứ không có trong bản thảo.
-> Nhóm chưa đọc được bản in. Cần tải bản in rồi đối chiếu lại bảng số và công thức trước khi chạy T01, T02.
+> Nhóm chưa đọc được bản in (phải trả phí), nên T01, T02 so với số của bản thảo. Báo cáo phải ghi rõ điều này; nếu có bản in thì đối chiếu lại bảng số và công thức.
 
 ## 1. Phạm vi: Core
 
@@ -146,8 +146,8 @@ Nhận xét:
 4. **Haberman** có 23 dòng trùng và **Shuttle** chưa cấu hình nào khớp. Để lại cho T04 và C06.
 5. FLAME cũng có nhiều khoảng cách bằng nhau: cấu hình `all` đổi kết quả (64 hoặc 65 cụm) chỉ vì cách làm tròn khi tính khoảng cách. `layer>=1` không bị.
 
-## 5. Việc cần nhóm chốt trước T01 và T02
+## 5. Các điểm nhóm đã chốt cho T01 và T02
 
-1. **Cấu hình chính.** Đề xuất dùng `candidate="layer>=1"` + `cut_policy="paper"` cho bảng kết quả chính: khớp nhiều nhất (14/17), giữ nguyên Eq. (6), và đúng với Table 1 của bài (không liệt kê kết nối giữa các mẫu đơn). `docs/notation.md` mục 3 đang chọn `"all"` dựa trên dữ liệu tự sinh, nên cần Hy đồng ý mới đổi.
+1. **Cấu hình chính** (Hy đã đồng ý ở PR #11). Dùng `candidate="layer>=1"` + `cut_policy="paper"` cho bảng kết quả chính: khớp nhiều nhất (14/17), giữ nguyên Eq. (6), và đúng với Table 1 của bài (không liệt kê kết nối giữa các mẫu đơn). Mặc định của hàm vẫn là `"all"`, nên notebook phải truyền tham số này rõ ràng (`docs/notation.md` mục 3).
 2. **Một cấu hình cho mọi bộ.** Không chọn cấu hình tốt nhất cho từng bộ. Các cấu hình còn lại đưa vào ablation T05. Vì đề xuất trên được chọn sau khi đã xem số của bài, báo cáo phải nói rõ điều đó.
 3. **Cosine cho dữ liệu lớn.** `build_tree_large` chỉ nhận Euclid, còn Shuttle (58000 điểm) cần cosine. Cách làm: chuẩn hóa mỗi dòng về độ dài 1 rồi chạy Euclid, sau đó thay D bằng D²/4, vì d_cos = d_euclid²/2. Đã so τ với bản n × n trên Soybean, Cell-track và RNA-seq: khớp (sai số tương đối dưới 1e-11).
