@@ -84,5 +84,35 @@ Trong lúc làm C05, `noise_labels` (C03) được viết lại dạng vector h�
   | 20 000 | 0,5 s | 5,2 s | 14,0 s | 27,1 s | 258 s |
 
   Với ảnh hoặc embedding lớn (T02), cần tính trước thời gian chạy. Giảm chiều (PCA) giúp nhanh hơn nhưng làm đổi khoảng cách, nên đổi cả kết quả: phải ghi rõ nếu dùng.
-- Chỉ hỗ trợ khoảng cách Euclid. Đầu vào là ma trận khoảng cách thì dùng `build_tree(dist=...)`.
+- Chỉ hỗ trợ khoảng cách Euclid và cosine (mục 6). Đầu vào là ma trận khoảng cách thì dùng `build_tree(dist=...)`.
 - Dữ liệu gồm nhiều cụm lớn cách xa nhau làm các vòng Borůvka cuối phải dựng KD-tree phần bù. Mỗi lần dựng tốn O(n log n).
+
+## 6. Khoảng cách cosine
+
+`build_tree_large(X, metric="cosine")` và `torque_clustering_large(X, metric="cosine")` chuẩn hóa mỗi dòng về độ dài 1 rồi dựng MST Euclid như cũ.
+Với vector đơn vị, d_cos(x, y) = 1 − cos(x, y) = ‖x − y‖² / 2. Đây là hàm tăng của khoảng cách Euclid, nên MST và láng giềng gần nhất không đổi; chỉ cần đổi độ dài cạnh trước khi tính D (Eq. 4).
+Dòng toàn số 0 không có hướng nên báo lỗi.
+
+**Đối chiếu với bản ma trận** `torque_clustering(dist=cdist(X, X, "cosine"))`, `candidate="layer>=1"`, `cut_policy="paper"`:
+
+- 8 bộ ngẫu nhiên × `mass_rule` bật/tắt: cùng một cây.
+- Haberman, Zoo, Soybean, CMU-PIE, RNA-seq: cùng nhãn (ARI = 1), cùng tập D và τ (sai số tương đối dưới 1e-6).
+- Shuttle (58 000 điểm) chạy khoảng 30–40 giây; bản ma trận cần khoảng 27 GB nên không đối chiếu được.
+
+Bộ ít điểm nhưng nhiều chiều (RNA-seq 801 × 20 531, CMU-PIE 2 856 × 1 024) nên dùng bản ma trận: bản này mất khoảng 20–60 giây vì KD-tree kém hiệu quả.
+
+### Shuttle phụ thuộc thứ tự dòng
+
+Shuttle có khoảng cách bằng nhau (0,44% số điểm có hai láng giềng gần nhất cách đều). Vì vậy, chỉ đảo thứ tự dòng, hoặc đổi cách làm tròn khi chuẩn hóa, đã làm thứ tự gộp và M thay đổi, dù tổng D không đổi.
+Kết quả của 12 lần chạy (thứ tự gốc và 11 lần đảo, seed 0–10); `"all"` và `"layer>=1"` cho kết quả như nhau:
+
+| `cut_policy` | K = 3 (NMI 0,5564 / ACC 0,9057) | K = 4 (0,6389 / 0,9063, **đúng số của bài**) | K = 7 (0,5165 / 0,8252) |
+|---|---:|---:|---:|
+| `"paper"` | 7 (seed 0, 1, 4, 5, 6, 7, 10) | 0 | 5 (thứ tự gốc, seed 2, 3, 8, 9) |
+| `"p7a"` | 11 | 1 (seed 2) | 0 |
+
+Cách hiểu và cách dùng:
+
+- Số của bài đạt được với đúng dữ liệu này, nên sai lệch ở Shuttle có thể do cách xử lý hòa khác nhau. Chưa xác nhận được vì chưa chạy code gốc (C06).
+- Bảng chính (T02) dùng **thứ tự dòng gốc**. Không chọn seed cho ra số giống bài; báo cáo nên ghi thêm khoảng dao động ở bảng trên.
+- Haberman, Zoo và Soybean cho cùng kết quả ở cả 200 lần đảo dòng (bản ma trận), nên sai lệch ở Haberman và Zoo **không** do thứ tự dòng.

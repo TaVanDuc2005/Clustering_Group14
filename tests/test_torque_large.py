@@ -129,6 +129,54 @@ def test_same_labels_as_torque_clustering(candidate, cut_policy):
     assert np.array_equal(a.labels, b.labels) and np.array_equal(a.labels_noise, b.labels_noise)
 
 
+def _cosine_dist(X):
+    S = np.clip(cdist(X, X, "cosine"), 0, None)
+    S = (S + S.T) / 2
+    np.fill_diagonal(S, 0)
+    return S
+
+
+def _cosine_data(seed):
+    # Từ 3 chiều trở lên và lệch khỏi gốc tọa độ, để hướng của các điểm không trùng nhau.
+    rng = np.random.default_rng(seed)
+    n, d = int(rng.integers(20, 300)), int(rng.integers(3, 8))
+    centers = rng.normal(scale=3, size=(4, d))
+    X = centers[rng.integers(0, 4, n)] + rng.normal(size=(n, d))
+    return X * rng.uniform(0.1, 10, size=(n, 1))     # độ dài khác nhau, cosine không đổi
+
+
+@pytest.mark.parametrize("seed", range(8))
+@pytest.mark.parametrize("mass_rule", [True, False])
+def test_cosine_same_tree_as_distance_matrix(seed, mass_rule):
+    X = _cosine_data(seed)
+    a = build_tree(dist=_cosine_dist(X), mass_rule=mass_rule)
+    b = build_tree_large(X, metric="cosine", mass_rule=mass_rule)
+    _same_tree(a, b)
+    assert np.allclose(a.D, b.D, rtol=1e-6, atol=0)   # D rất nhỏ nên phải so tương đối
+
+
+@pytest.mark.parametrize("candidate", ["all", "layer>=1"])
+def test_cosine_same_labels(candidate):
+    X = _cosine_data(1)
+    a = torque_clustering(dist=_cosine_dist(X), candidate=candidate)
+    b = torque_clustering_large(X, metric="cosine", candidate=candidate)
+    assert np.array_equal(a.labels, b.labels) and np.array_equal(a.labels_noise, b.labels_noise)
+
+
+def test_cosine_hand_value_and_scale():
+    # Góc 60 độ: d_cos = 1 - 0.5 = 0.5, D = 0.25; không phụ thuộc độ dài vector, không tràn số.
+    X = np.array([[1.0, 0.0], [0.5, np.sqrt(3) / 2]])
+    for s in (1.0, 1e-200, 1e200):
+        assert np.isclose(build_tree_large(X * [[1.0], [s]], metric="cosine").D[0], 0.25)
+
+
+def test_metric_invalid_inputs():
+    with pytest.raises(ValueError, match="dòng toàn số 0"):
+        build_tree_large([[0.0, 0.0], [1.0, 2.0]], metric="cosine")
+    with pytest.raises(ValueError, match="metric phải"):
+        torque_clustering_large(np.zeros((5, 2)), metric="manhattan")
+
+
 def test_known_k():
     X = _data(0)
     assert torque_clustering_large(X, n_clusters=3).n_clusters == 3

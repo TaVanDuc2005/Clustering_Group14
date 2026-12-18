@@ -23,6 +23,10 @@ cây khung có cùng tổng độ dài. Xem docs/C05_du_lieu_lon.md mục 2.
 
 Quy tắc hòa khi chọn láng giềng giống ``build_tree`` ([mở 3b]): khoảng cách nhỏ nhất,
 rồi cụm có chỉ số nhỏ nhất, rồi cặp (p, q) theo thứ tự từ điển (trong số các cạnh MST).
+
+Khoảng cách cosine (``metric="cosine"``): chuẩn hóa mỗi dòng về độ dài 1, khi đó
+d_cos(x, y) = 1 - cos(x, y) = ||x - y||^2 / 2. Đây là hàm tăng của khoảng cách Euclid nên
+MST và láng giềng gần nhất không đổi; chỉ cần đổi độ dài cạnh trước khi tính D (Eq. 4).
 """
 from __future__ import annotations
 
@@ -49,6 +53,16 @@ def _check_X(X) -> np.ndarray:
     if not np.all(np.isfinite(X)):
         raise ValueError("dữ liệu có NaN hoặc vô cực")
     return X
+
+
+def _unit_rows(X: np.ndarray) -> np.ndarray:
+    """Chia mỗi dòng cho độ dài của nó; dòng toàn 0 thì cosine không xác định nên báo lỗi."""
+    scale = np.abs(X).max(axis=1, initial=0.0, keepdims=True)
+    if np.any(scale == 0):
+        raise ValueError("khoảng cách cosine không xác định cho dòng toàn số 0")
+    # Tránh tràn số khi bình phương. Chia cho lũy thừa của 2 nên không thêm sai số làm tròn.
+    X = np.ldexp(X, -np.frexp(scale)[1])
+    return X / np.linalg.norm(X, axis=1, keepdims=True)
 
 
 def _knn(tree: cKDTree, X: np.ndarray, k: int):
@@ -175,22 +189,33 @@ def mst_knn(X, k: int = 10):
     return np.asarray(U, dtype=np.int64), np.asarray(V, dtype=np.int64), np.asarray(W, dtype=float)
 
 
-def build_tree_large(X, *, k: int = 10, mass_rule: bool = True) -> TorqueTree:
+def build_tree_large(
+    X, *, k: int = 10, mass_rule: bool = True, metric: str = "euclidean"
+) -> TorqueTree:
     """Như ``torque.build_tree`` nhưng chỉ xét cạnh MST (không có ma trận n x n).
 
     Tham số
     -------
     X : array (n, d)
-        Dữ liệu; khoảng cách Euclid.
+        Dữ liệu.
     k : int
         Số láng giềng dùng để tăng tốc Borůvka (không đổi kết quả nếu không có khoảng cách
         bằng nhau).
     mass_rule : bool
         Như ``build_tree``: False bỏ điều kiện khối lượng Eq. (1) (ablation T05).
+    metric : "euclidean" | "cosine"
+        "cosine" tương đương ``build_tree(dist=cdist(X, X, "cosine"))``; báo lỗi nếu X có
+        dòng toàn số 0.
     """
+    if metric not in ("euclidean", "cosine"):
+        raise ValueError('metric phải là "euclidean" hoặc "cosine"')
     X = _check_X(X)
     n = X.shape[0]
+    if metric == "cosine":
+        X = _unit_rows(X)
     tu, tv, tw = mst_knn(X, k=k)
+    if metric == "cosine":
+        tw = tw ** 2 / 2                    # độ dài Euclid giữa hai vector đơn vị -> d_cos
     # Mỗi cạnh MST xét theo cả hai chiều: (cụm của p) -> (cụm của q).
     P = np.concatenate([tu, tv])
     Q = np.concatenate([tv, tu])
@@ -245,12 +270,14 @@ def torque_clustering_large(
     empty_large_policy: str = "ratio_only",
     mass_rule: bool = True,
     cut_policy: str = "paper",
+    metric: str = "euclidean",
 ) -> TorqueResult:
     """Như ``torque.torque_clustering`` nhưng dùng ``build_tree_large`` (dữ liệu lớn).
 
+    ``k`` và ``metric`` ("euclidean" | "cosine") truyền xuống ``build_tree_large``.
     Các tham số còn lại có cùng ý nghĩa với ``torque_clustering`` và ``torque_cut``.
     """
-    tree = build_tree_large(X, k=k, mass_rule=mass_rule)
+    tree = build_tree_large(X, k=k, mass_rule=mass_rule, metric=metric)
     if candidate == "all":
         cand = None
     elif candidate == "layer>=1":
