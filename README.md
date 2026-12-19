@@ -19,12 +19,15 @@
 | Báo cáo | [Report.pdf](Report.pdf) |
 | W&B project (public) | [hcmus-torque-clustering/torque-clustering](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
 
-| Notebook | Nội dung | Việc | Molab / Colab | W&B |
-|----------|----------|------|-------|-----|
-| [01_synthetic.py](notebooks/01_synthetic.py) | Tái hiện kết quả chính trên dữ liệu tổng hợp 2D (+ baseline) | T01, T07 | _TODO_ | _TODO_ |
-| [02_real_world.py](notebooks/02_real_world.py) | Tái hiện kết quả chính trên dữ liệu thực / dữ liệu lớn | T02 | _TODO_ | _TODO_ |
-| [03_ablation.py](notebooks/03_ablation.py) | Ablation study tự thiết kế | T05 | _TODO_ | _TODO_ |
-| [04_new_dataset.py](notebooks/04_new_dataset.py) | Áp dụng trên dataset ngoài bài báo | T06 | _TODO_ | _TODO_ |
+> **Nền tảng notebook:** Theo xác nhận từ giảng viên ngày 06/12, do Molab có waitlist và nhóm chưa được cấp tài khoản kịp thời hạn, nhóm sử dụng Google Colab thay cho Molab. Các notebook được xuất từ Marimo sang định dạng `.ipynb` và liên kết công khai trong bảng dưới đây.
+
+| Notebook | Nội dung | Việc | Colab | W&B |
+|---|---|---|---|---|
+| [01_synthetic.py](notebooks/01_synthetic.py) | 9 bộ dữ liệu tổng hợp 2D | T01 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/01_synthetic.ipynb) | [W&B T01](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering/groups/01_synthetic) |
+| [02_real_world.py](notebooks/02_real_world.py) | 8 bộ dữ liệu thực | T02 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/02_real_world.ipynb) | [W&B T02](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering/groups/02_real_world) |
+| [03_ablation.py](notebooks/03_ablation.py) | Ablation study | T05 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/03_ablation.ipynb) | [W&B T05](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering/groups/03_ablation) |
+| [04_new_dataset.py](notebooks/04_new_dataset.py) | Dataset mới: Iris | T06 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/04_new_dataset.ipynb) | [W&B T06](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering/groups/04_new_dataset) |
+
 
 ## 3. Cấu trúc thư mục
 

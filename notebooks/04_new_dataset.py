@@ -14,6 +14,7 @@ app = marimo.App(width="medium")
 def _():
     import csv
     import os
+    import subprocess
     import sys
     from pathlib import Path
 
@@ -22,7 +23,17 @@ def _():
     from sklearn.cluster import KMeans
     from sklearn.datasets import load_iris
 
-    ROOT = Path(__file__).resolve().parents[1]
+    def find_root():
+        starts = [Path.cwd()]
+        for start in starts:
+            for folder in (start, *start.parents, start / "Clustering_Group14"):
+                if (folder / "src" / "torque.py").is_file():
+                    return folder.resolve()
+        url = "https://github.com/TaVanDuc2005/Clustering_Group14.git"
+        subprocess.run(["git", "clone", "--depth", "1", url], check=True)
+        return Path("Clustering_Group14").resolve()
+
+    ROOT = find_root()
     sys.path.insert(0, str(ROOT / "src"))
 
     import metrics
