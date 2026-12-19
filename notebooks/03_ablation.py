@@ -137,7 +137,20 @@ def _(
                     np.mean(result.labels_noise == torque.NOISE_LABEL)
                 )
 
+                scores["n_clusters_pred"] = result.n_clusters
+                scores["noise_fraction"] = noise_fraction
                 run.log_evaluation(scores)
+
+                labels = (
+                    result.labels_noise
+                    if ds.name == "noisy"
+                    else result.labels
+                )
+                run_figure = plots.cluster_grid(
+                    [(f"{ds.spec.paper_name} – {variant_name}", ds.X, labels)],
+                    panel=3,
+                )
+                run.log_figure("clusters", run_figure)
 
                 rows.append(
                     {
@@ -250,11 +263,15 @@ def _(mo):
         """
         ## Nhận xét
 
-        - Bỏ điều kiện mass (`mass_rule=False`) làm kết quả giảm rõ trên
-          Unbalanced và Noisy. Điều này cho thấy Eq. (1) giúp hạn chế các
-          kết nối không phù hợp.
-        - Trên Multi-objective 3, `p7a` và `p7b` làm số cụm giảm từ 6 xuống 4,
-          đồng thời NMI, ACC và ARI thấp hơn baseline.
+        - Khi bỏ điều kiện mass, tập cạnh MST và khoảng cách `D` không đổi;
+          thay đổi nằm ở thứ tự gộp và giá trị `M`. Vì vậy, TGap có thể chọn
+          sai số cạnh cần cắt. Trên Unbalanced, biết trước K=3 vẫn cho kết
+          quả đúng, nhưng tự chọn K cho kết quả K=8.
+        - FLAME và Multi-objective 3 không đổi nhãn khi bỏ điều kiện mass.
+        - Với Noisy không có nhãn thật, chỉ so sánh K (5 xuống 3) và các độ
+          đo nội tại.
+        - Trên Multi-objective 3, P7a và P7b làm K giảm từ 6 xuống 4 và các
+          metric thấp hơn baseline.
         - `p7a` và `p7b` cho kết quả giống nhau trên các dataset đã thử. Đây là
           quan sát trong phạm vi thí nghiệm này, không phải khẳng định hai
           chính sách luôn tương đương.
