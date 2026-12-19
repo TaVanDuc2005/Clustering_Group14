@@ -201,19 +201,21 @@ def _(
             "silhouette": known_scores.get("silhouette"),
             "dbi": known_scores.get("dbi"),
             "ch": known_scores.get("ch"),
-            "noise_fraction": 0.0,
+            "noise_fraction": float((known.labels_noise == -1).mean()),
         },
         {
             **common,
             "variant": "kmeans_k=3",
             "k_pred": 3,
+            "candidate": None,
+            "cut_policy": None,
             "acc": kmeans_scores.get("acc"),
             "nmi": kmeans_scores.get("nmi"),
             "ari": kmeans_scores.get("ari"),
             "silhouette": kmeans_scores.get("silhouette"),
             "dbi": kmeans_scores.get("dbi"),
             "ch": kmeans_scores.get("ch"),
-            "noise_fraction": 0.0,
+            "noise_fraction": None,
         },
     ]
 
@@ -237,6 +239,7 @@ def _(ROOT, comparison_figure):
         ROOT / "figures" / "04_new_dataset.png",
         dpi=200,
     )
+    comparison_figure
     return
 
 
