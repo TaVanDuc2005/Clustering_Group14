@@ -1,0 +1,48 @@
+{
+  "name": "03_ablation__flame__baseline__s0",
+  "config": {
+    "notebook": "03_ablation",
+    "dataset": "flame",
+    "method": "baseline",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "mass_rule": true,
+      "cut_policy": "paper",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    }
+  },
+  "summary": {
+    "int/silhouette": 0.3284556923027034,
+    "int/dbi": 1.1605356766266266,
+    "int/ch": 110.39059785543063,
+    "ext/acc": 1.0,
+    "ext/nmi": 1.0,
+    "ext/ari": 1.0,
+    "n_clusters_pred": 2,
+    "n_clusters_true": 2,
+    "noise_fraction": 0.075
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.3284556923027034,
+      "int/dbi": 1.1605356766266266,
+      "int/ch": 110.39059785543063,
+      "ext/acc": 1.0,
+      "ext/nmi": 1.0,
+      "ext/ari": 1.0,
+      "n_clusters_pred": 2,
+      "n_clusters_true": 2,
+      "noise_fraction": 0.075
+    }
+  ],
+  "tables": {}
+}

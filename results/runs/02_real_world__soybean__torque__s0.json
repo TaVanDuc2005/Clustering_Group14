@@ -1,0 +1,52 @@
+{
+  "name": "02_real_world__soybean__torque__s0",
+  "config": {
+    "notebook": "02_real_world",
+    "dataset": "soybean",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "cosine"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    },
+    "data_sha256": "a93a695b96d0005272ea840cb70f24a9e7696e4f6798ddf3334ed746b54dc6a2",
+    "n": 47,
+    "d": 21
+  },
+  "summary": {
+    "int/silhouette": 0.3714947155437132,
+    "int/dbi": 1.169714561372924,
+    "int/ch": 24.809777374834717,
+    "ext/acc": 1.0,
+    "ext/nmi": 1.0,
+    "ext/ari": 1.0,
+    "n_clusters_pred": 4,
+    "n_clusters_true": 4,
+    "noise_fraction": 0.0,
+    "runtime_sec": 0.0026332999987062067
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.3714947155437132,
+      "int/dbi": 1.169714561372924,
+      "int/ch": 24.809777374834717,
+      "ext/acc": 1.0,
+      "ext/nmi": 1.0,
+      "ext/ari": 1.0,
+      "n_clusters_pred": 4,
+      "n_clusters_true": 4,
+      "noise_fraction": 0.0,
+      "runtime_sec": 0.0026332999987062067
+    }
+  ],
+  "tables": {}
+}

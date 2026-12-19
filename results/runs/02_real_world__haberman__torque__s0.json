@@ -1,0 +1,52 @@
+{
+  "name": "02_real_world__haberman__torque__s0",
+  "config": {
+    "notebook": "02_real_world",
+    "dataset": "haberman",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "cosine"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    },
+    "data_sha256": "b4b7a32586a5668f9f4d6dc8be9d1bc8cd4822523affb1f6b5bfc350681ef3e2",
+    "n": 306,
+    "d": 3
+  },
+  "summary": {
+    "int/silhouette": 0.4589552389832417,
+    "int/dbi": 0.6604575507933833,
+    "int/ch": 77.43091262626285,
+    "ext/acc": 0.03594771241830065,
+    "ext/nmi": 0.14637575940001016,
+    "ext/ari": 0.0013249402086462807,
+    "n_clusters_pred": 95,
+    "n_clusters_true": 2,
+    "noise_fraction": 0.0,
+    "runtime_sec": 0.018619499998749234
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.4589552389832417,
+      "int/dbi": 0.6604575507933833,
+      "int/ch": 77.43091262626285,
+      "ext/acc": 0.03594771241830065,
+      "ext/nmi": 0.14637575940001016,
+      "ext/ari": 0.0013249402086462807,
+      "n_clusters_pred": 95,
+      "n_clusters_true": 2,
+      "noise_fraction": 0.0,
+      "runtime_sec": 0.018619499998749234
+    }
+  ],
+  "tables": {}
+}

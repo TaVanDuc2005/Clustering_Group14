@@ -1,0 +1,52 @@
+{
+  "name": "01_synthetic__highly_overlapping__torque__s0",
+  "config": {
+    "notebook": "01_synthetic",
+    "dataset": "highly_overlapping",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    },
+    "data_sha256": "6abb0f6d123a5eec223be723f056f1348a64cfd3237aeda0c3e10c8898f353a6",
+    "n": 5000,
+    "d": 2
+  },
+  "summary": {
+    "int/silhouette": 0.6142536430285116,
+    "int/dbi": 0.47767692588451655,
+    "int/ch": 12737.31598422802,
+    "ext/acc": 0.9714,
+    "ext/nmi": 0.9567906365947444,
+    "ext/ari": 0.9419723379965704,
+    "n_clusters_pred": 15,
+    "n_clusters_true": 15,
+    "noise_fraction": 0.18,
+    "runtime_sec": 4.613056399997731
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.6142536430285116,
+      "int/dbi": 0.47767692588451655,
+      "int/ch": 12737.31598422802,
+      "ext/acc": 0.9714,
+      "ext/nmi": 0.9567906365947444,
+      "ext/ari": 0.9419723379965704,
+      "n_clusters_pred": 15,
+      "n_clusters_true": 15,
+      "noise_fraction": 0.18,
+      "runtime_sec": 4.613056399997731
+    }
+  ],
+  "tables": {}
+}

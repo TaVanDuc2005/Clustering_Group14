@@ -1,4 +1,0 @@
-dataset,policy,true_k,predicted_k,selected_l,selected_tgap,candidate_edges,large_c_edges
-Shuttle,paper,7,3,2,7.310672376329872,15884,3
-Shuttle,p7a,7,3,2,7.310672376329872,15884,3
-Shuttle,p7b,7,3,2,7.310672376329872,15884,3

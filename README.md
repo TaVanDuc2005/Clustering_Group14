@@ -233,7 +233,7 @@ Clustering_Group14/
 
 ## 5. Cài đặt môi trường
 
-Yêu cầu: Python **3.10 trở lên**, Git, kết nối Internet (tải dataset và dùng W&B).
+Yêu cầu: Python **3.11 trở lên**, Git, kết nối Internet (tải dataset và dùng W&B).
 
 ```bash
 git clone https://github.com/TaVanDuc2005/Clustering_Group14.git
