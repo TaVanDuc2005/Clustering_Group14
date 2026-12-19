@@ -1,0 +1,56 @@
+{
+  "name": "04_new_dataset__iris__torque__s0",
+  "config": {
+    "notebook": "04_new_dataset",
+    "dataset": "iris",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    }
+  },
+  "summary": {
+    "int/silhouette": 0.6867350732769777,
+    "int/dbi": 0.38275284210068616,
+    "int/ch": 502.82156350235897,
+    "ext/acc": 0.6666666666666666,
+    "ext/nmi": 0.7611702597222872,
+    "ext/ari": 0.5681159420289855,
+    "n_clusters_pred": 2,
+    "n_clusters_true": 3,
+    "noise_fraction": 0.09333333333333334
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.6867350732769777,
+      "int/dbi": 0.38275284210068616,
+      "int/ch": 502.82156350235897,
+      "ext/acc": 0.6666666666666666,
+      "ext/nmi": 0.7611702597222872,
+      "ext/ari": 0.5681159420289855,
+      "n_clusters_pred": 2,
+      "n_clusters_true": 3,
+      "noise_fraction": 0.09333333333333334
+    },
+    {
+      "step": null,
+      "known_k_acc": 0.96,
+      "known_k_nmi": 0.8705218301734855,
+      "known_k_ari": 0.8857921001989628,
+      "kmeans_acc": 0.8933333333333333,
+      "kmeans_nmi": 0.7582057278194196,
+      "kmeans_ari": 0.7302382722834697
+    }
+  ],
+  "tables": {}
+}
