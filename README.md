@@ -38,7 +38,9 @@ Clustering_Group14/
 ├── figures/                # Hình tự vẽ / tự sinh cho báo cáo
 ├── notebooks/              # marimo notebooks (mỗi thực nghiệm 1 file .py) + bản .ipynb xuất cho Colab
 ├── src/
-│   ├── torque.py           # Cài đặt Torque Clustering (tự viết)
+│   ├── torque.py           # Cài đặt Torque Clustering (tự viết): dựng cây gộp
+│   ├── torque_cut.py       # Cắt kết nối bất thường, tự chọn số cụm, tìm nhiễu
+│   ├── torque_large.py     # Bản cho dữ liệu lớn (kNN + MST)
 │   ├── metrics.py          # ACC (Hungarian), NMI, ARI, Silhouette, DBI, CH
 │   ├── data.py             # Tải & tiền xử lý dữ liệu
 │   ├── plots.py            # Toàn bộ code vẽ hình (gom một chỗ)
@@ -50,7 +52,7 @@ Clustering_Group14/
 
 ## 4. Cài đặt & chạy
 
-Yêu cầu Python **3.9+**.
+Yêu cầu Python **3.11+**.
 
 ```bash
 python -m venv .venv

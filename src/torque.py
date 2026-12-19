@@ -9,7 +9,7 @@ mẫu. Bản cho dữ liệu lớn (kNN + MST, task C05) nằm ở ``torque_larg
 ``TorqueTree`` mà không cần ma trận n x n (lưu ý khi có khoảng cách bằng nhau, xem file đó).
 
 Lựa chọn của nhóm (bài báo không quy định, xem docs/notation.md mục 3):
-* Khoảng cách Euclid; khoảng cách giữa hai cụm là min giữa hai thành viên (Eq. 4 / §2.2).
+* Khoảng cách Euclid khi truyền ``X``; khoảng cách khác (vd. cosine) truyền qua ``dist``. Khoảng cách giữa hai cụm là min giữa hai thành viên (Eq. 4 / §2.2).
 * Gộp đến khi còn 1 cụm ([mở 2]) nên G là cây khung n - 1 cạnh.
 * Hai cụm cùng khối lượng là láng giềng gần nhất của nhau chỉ sinh MỘT kết nối ([mở 3a]).
 * Nhiều cụm cách đều: chọn cụm có chỉ số nhỏ nhất ([mở 3b]). Chỉ số cụm ở mỗi tầng do
