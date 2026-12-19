@@ -36,22 +36,24 @@
 \node[box, below=of init] (nn) {Với mỗi cụm $\Gamma_i$: tìm láng giềng gần nhất $\Gamma_i^N$\\ $d(\Gamma_i,\Gamma_j)=\min_{x\in\Gamma_i,\,y\in\Gamma_j} d(x,y)$};
 \node[dec, below=of nn] (rule) {$\theta_i \le \theta_i^N$ ?\\ (Eq.~1)};
 \node[box=40mm, right=9mm of rule] (save) {Thêm cạnh $\Gamma_i\to\Gamma_i^N$ vào $G$,\\ lưu $M=\theta_i\theta_i^N$ (Eq.~3),\\ $D=d(\Gamma_i,\Gamma_i^N)^2$ (Eq.~4), $\ell$};
-\node[box, below=of rule] (cc1) {Cụm mới $=$ thành phần liên thông của $G$ (Eq.~2); $\ell\leftarrow\ell+1$};
+\node[box, below=6mm of rule] (cc1) {Cụm mới $=$ thành phần liên thông của $G$ (Eq.~2); $\ell\leftarrow\ell+1$};
 \node[dec, below=of cc1] (more) {Còn $>1$ cụm?};
-\node[box=40mm, right=9mm of more] (tree) {$G$ là cây $n-1$ cạnh\\ (chính là MST của $X$)\\ kèm $M$, $D$ của mỗi cạnh};
+\node[box=40mm, right=9mm of more] (tree) {$G$ là cây $n-1$ cạnh\\ (là một MST của $X$)\\ kèm $M$, $D$ của mỗi cạnh};
 
 \draw[arr] (in) -- (init);
 \draw[arr] (init) -- (nn);
 \draw[arr] (nn) -- (rule);
 \draw[arr] (rule) -- node[lab, above]{có} (save);
-\draw[arr] (rule) -- node[lab, right, pos=0.4]{không: bỏ qua} (cc1);
+\draw[arr] (rule) -- node[lab, right=1mm]{không: bỏ qua} (cc1);
 \draw[arr] (save) |- (cc1);
 \draw[arr] (cc1) -- (more);
-\draw[arr] (more.west) -- ++(-6mm,0) |- node[lab, pos=0.25, left]{có} (nn.west);
+% Đường quay lại đi bên ngoài mép trái của các ô để không đè lên chữ.
+\coordinate (loop) at ($(nn.west)+(-6mm,0)$);
+\draw[arr] (more.west) -- node[lab, above, pos=0.3]{có} (loop |- more.west) -- (loop) -- (nn.west);
 \draw[arr] (more) -- node[lab, above]{không} (tree);
 
 % ---------------- Giai đoạn 2: cắt kết nối bất thường ----------------
-\node[box, below=14mm of more] (tau) {Torque $\tau=M\cdot D$ (Eq.~5); sắp giảm dần\\ $\to$ TSCL: $\dot\tau_1\ge\dot\tau_2\ge\dots$};
+\node[box, below=14mm of more] (tau) {Torque $\tau=M\cdot D$ (Eq.~5); sắp giảm dần\\ $\to$ TSCL: $\dot\tau_1\ge\dot\tau_2\ge\dots$\\ {\footnotesize (thí nghiệm chính: chỉ xét kết nối có $\ell\ge 1$)}};
 \node[box, below=of tau] (large) {$\mathrm{Large\_C}$: $\tau$, $M$, $D$ đều $\ge$ trung bình (Eq.~7)\\ $\omega_i=\frac{|\{\dot C_1..\dot C_i\}\cap \mathrm{Large\_C}|}{|\mathrm{Large\_C}|}$ (Eq.~8--9)};
 \node[box, below=of large] (tgap) {$\mathrm{TGap}_i=\omega_i\,\dot\tau_i/\dot\tau_{i+1}$ (Eq.~6)\\ $L=\arg\max_i \mathrm{TGap}_i$};
 \node[box=40mm, right=9mm of tgap] (k) {Nếu biết trước $K$:\\ $L=K-1$ (bỏ qua TGap)};
@@ -71,15 +73,15 @@
 \draw[arr] (halo) -- (core);
 
 % ---------------- Đầu ra ----------------
-\node[io, below=7mm of core] (out) {Đầu ra: nhãn $\varphi$ ($L+1$ cụm) \quad và \quad nhãn có nhiễu};
+\node[io, below=7mm of core, minimum width=90mm] (out) {Đầu ra: nhãn $\varphi$ ($L+1$ cụm) \quad và \quad nhãn có nhiễu};
 \draw[arr] (core) -- (out);
-\draw[arr] (cut.west) -- ++(-8mm,0) coordinate (bp) -- node[lab, left]{$\varphi$} (bp |- out.north);
+\draw[arr] (cut.west) -- ++(-13mm,0) coordinate (bp) -- node[lab, left=1mm]{$\varphi$} (bp |- out.north);
 
 % ---------------- Khung các giai đoạn ----------------
 \begin{scope}[on background layer]
-  \node[stage=cA, fit=(init)(nn)(rule)(save)(cc1)(more)(tree)] (sA) {};
-  \node[stage=cB, fit=(tau)(large)(tgap)(k)(cut)] (sB) {};
-  \node[stage=cC, fit=(halo)(core)(halo -| tree.east)] (sC) {};
+  \node[stage=cA, fit=(init)(nn)(rule)(save)(cc1)(more)(tree)(loop)] (sA) {};
+  \node[stage=cB, fit=(tau)(large)(tgap)(k)(cut)(loop |- tau)(save.east |- tau)] (sB) {};
+  \node[stage=cC, fit=(halo)(core)(loop |- halo)(save.east |- halo)] (sC) {};
 \end{scope}
 \node[title=cA] at (sA.north east) {1. Gộp theo khối lượng\\(Algorithm 1, dòng 3--11)};
 \node[title=cB] at (sB.north east) {2. Tự chọn số cụm\\(dòng 12--16)};

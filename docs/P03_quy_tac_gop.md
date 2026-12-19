@@ -16,7 +16,9 @@ Một lần gộp bình thường thì ít nhất một trong hai số nhỏ. L�
 
 ## 2. Định nghĩa
 
-Cho tập dữ liệu X = {x₁, …, xₙ}, xⱼ ∈ ℝᵈ, khoảng cách Euclid d(·,·).
+Cho tập dữ liệu X = {x₁, …, xₙ}, xⱼ ∈ ℝᵈ, và một khoảng cách d(·,·) giữa hai mẫu.
+Bài báo không nêu dùng khoảng cách nào. Nhóm dùng Euclid cho 9 bộ tổng hợp, Atom và Cell-track; dùng cosine, d(x, y) = 1 − cos(x, y), cho 6 bộ thực còn lại (`docs/targets.md` mục 2 và 4).
+Các định nghĩa dưới đây giống nhau với cả hai; với cosine thì D = (1 − cos)².
 
 **Cụm và khối lượng.** Ở mỗi tầng ℓ, dữ liệu được chia thành tập cụm Γ = {Γ₁, …, Γₘ} rời nhau, phủ hết X. Khối lượng của cụm là số mẫu:
 
@@ -106,7 +108,7 @@ Kết hợp với (b), **G sau khi gộp chính là MST**, giống single-link. 
 - Hệ quả cho cài đặt: bản dữ liệu lớn (C05) có thể dựng MST trước bằng đồ thị kNN + Borůvka, sau đó chỉ cần tính lại thứ tự gộp và M.
   Đây cũng là chỗ để giải thích độ phức tạp ở P06.
 
-**(d) Bất biến với phép co giãn đều.** Nếu nhân mọi đặc trưng với cùng một số c > 0 thì mọi D nhân c², M không đổi, nên τ nhân c².
+**(d) Bất biến với phép co giãn đều** (với khoảng cách Euclid; cosine vốn không phụ thuộc độ dài vector). Nếu nhân mọi đặc trưng với cùng một số c > 0 thì mọi D nhân c², M không đổi, nên τ nhân c².
 Thứ tự TSCL, tỉ số τ̇ᵢ/τ̇ᵢ₊₁ và các phép so sánh với trung bình (Large_C, Halo_C) đều không đổi, nên kết quả phân cụm không đổi.
 Nhưng TC **không** bất biến khi co giãn từng đặc trưng một cách khác nhau, nên cách chuẩn hóa dữ liệu phải được ghi lại cho từng dataset (C02).
 
@@ -116,5 +118,5 @@ Bài báo không so sánh với lựa chọn khác; thay d² bằng d là một 
 ## 7. Điều cần nêu trong báo cáo (mục 3.1–3.3, việc R03)
 
 - Định nghĩa (P3.1)–(P3.7) kèm ví dụ ở mục 5 (vẽ lại bằng code của nhóm, không chép hình bài báo).
-- Các lựa chọn của nhóm: khoảng cách Euclid, chọn chỉ số nhỏ nhất khi hòa, không lưu cạnh trùng, gộp đến 1 cụm.
+- Các lựa chọn của nhóm: khoảng cách cho từng bộ (Euclid hoặc cosine, mục 2), chọn chỉ số nhỏ nhất khi hòa, không lưu cạnh trùng, gộp đến 1 cụm.
 - Tính chất (b) và (c) như phần phân tích riêng của nhóm.
