@@ -19,7 +19,7 @@
 | Báo cáo | [Report.pdf](Report.pdf) |
 | W&B project (public) | [hcmus-torque-clustering/torque-clustering](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
 
-> Theo hướng dẫn của giảng viên, nhóm dùng Google Colab thay cho Molab vì không kịp thời gian đăng ký Molab.
+> **Nền tảng notebook:** Theo xác nhận từ giảng viên ngày 06/12, do Molab có waitlist và nhóm chưa được cấp tài khoản kịp thời hạn, nhóm sử dụng Google Colab thay cho Molab. Các notebook được xuất từ Marimo sang định dạng `.ipynb` và liên kết công khai trong bảng dưới đây.
 
 | Notebook | Nội dung | Việc | Colab | W&B |
 |---|---|---|---|---|
