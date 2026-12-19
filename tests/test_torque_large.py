@@ -104,6 +104,49 @@ def test_ties_give_spanning_tree_of_same_length():
         assert np.allclose(np.sort(a.D), np.sort(b.D))
 
 
+def _kruskal(X):
+    """MST duy nhất theo thứ tự (khoảng cách làm tròn, chỉ số nhỏ, chỉ số lớn), tính vét cạn."""
+    n = len(X)
+    i, j = np.triu_indices(n, 1)
+    level = np.rint(cdist(X, X)[i, j] / TL._tie_step(X))
+    comp, edges = np.arange(n), set()
+    for t in np.lexsort((j, i, level)):
+        a, b = comp[i[t]], comp[j[t]]
+        if a != b:
+            comp[comp == a] = b
+            edges.add((int(i[t]), int(j[t])))
+    return edges
+
+
+@pytest.mark.parametrize("k", [1, 10])
+def test_mst_with_ties_matches_brute_force(k):
+    rng = np.random.default_rng(0)
+    for X in (
+        np.array([(i, j) for i in range(12) for j in range(12)], dtype=float) * 0.1,
+        np.round(rng.normal(size=(150, 2)), 1),
+        rng.integers(0, 2, (120, 6)) / 3,                      # nhiều điểm trùng
+        np.vstack([rng.integers(0, 5, (60, 2)), rng.integers(0, 5, (60, 2)) + 60]) / 3,
+    ):
+        u, v, _ = mst_knn(X, k=k)
+        assert {(min(e), max(e)) for e in zip(u.tolist(), v.tolist())} == _kruskal(X)
+
+
+@pytest.mark.parametrize("metric", ["euclidean", "cosine"])
+def test_rounding_noise_does_not_change_tree(metric, monkeypatch):
+    # Mô phỏng máy khác: cùng dữ liệu, tọa độ lệch cỡ 1e-16 (PR #16: Shuttle ra K khác nhau theo máy).
+    rng = np.random.default_rng(1)
+    X = rng.integers(1, 9, (300, 3)) / 7
+    ref = build_tree_large(X, metric=metric)
+    unit_rows = TL._unit_rows
+    for _ in range(5):
+        noise = 1 + rng.integers(-2, 3, X.shape) * 2.0 ** -53
+        if metric == "cosine":
+            monkeypatch.setattr(TL, "_unit_rows", lambda A, e=noise: unit_rows(A) * e)
+            _same_tree(ref, build_tree_large(X, metric=metric))
+        else:
+            _same_tree(ref, build_tree_large(X * noise))
+
+
 @pytest.mark.parametrize("repeat", [2, 3, 10])
 def test_duplicate_points(repeat):
     # Điểm trùng: MST không duy nhất, nhưng trên dữ liệu này M và D vẫn giống build_tree.
