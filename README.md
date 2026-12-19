@@ -19,12 +19,12 @@
 | Báo cáo | [Report.pdf](Report.pdf) |
 | W&B project (public) | [hcmus-torque-clustering/torque-clustering](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
 
-| Notebook | Nội dung | Việc | Molab / Colab | W&B |
-|----------|----------|------|-------|-----|
-| [01_synthetic.py](notebooks/01_synthetic.py) | Tái hiện kết quả chính trên dữ liệu tổng hợp 2D (+ baseline) | T01, T07 | _TODO_ | _TODO_ |
-| [02_real_world.py](notebooks/02_real_world.py) | Tái hiện kết quả chính trên dữ liệu thực / dữ liệu lớn | T02 | _TODO_ | _TODO_ |
-| [03_ablation.py](notebooks/03_ablation.py) | Ablation study tự thiết kế | T05 | _TODO_ | _TODO_ |
-| [04_new_dataset.py](notebooks/04_new_dataset.py) | Áp dụng trên dataset ngoài bài báo | T06 | _TODO_ | _TODO_ |
+| Notebook | Nội dung | Việc | Colab | W&B |
+|---|---|---|---|---|
+| [01_synthetic.py](notebooks/01_synthetic.py) | 9 bộ dữ liệu tổng hợp 2D | T01 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/01_synthetic.ipynb) | [Project W&B](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
+| [02_real_world.py](notebooks/02_real_world.py) | 8 bộ dữ liệu thực | T02 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/02_real_world.ipynb) | [Project W&B](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
+| [03_ablation.py](notebooks/03_ablation.py) | Ablation study | T05 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/03_ablation.ipynb) | [Project W&B](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
+| [04_new_dataset.py](notebooks/04_new_dataset.py) | Dataset mới: Iris | T06 | [Mở trên Colab](https://colab.research.google.com/github/TaVanDuc2005/Clustering_Group14/blob/main/notebooks/04_new_dataset.ipynb) | [Project W&B](https://forge.coreweave.com/wandb/hcmus-torque-clustering/torque-clustering) |
 
 ## 3. Cấu trúc thư mục
 
