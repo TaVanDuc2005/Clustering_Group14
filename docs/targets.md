@@ -138,6 +138,8 @@ Chạy bằng `src/` của nhóm tại commit `9964a7c`. Đây là chạy thử 
 
 (Các cặp số là NMI / ACC. P7b giống P7a ở cột `all`, trừ Shuttle: K=7, 0,5165 / 0,8252.)
 
+Dòng Shuttle là số chạy thử ban đầu. Từ PR #16, `torque_large.py` xử lý khoảng cách bằng nhau theo cách không phụ thuộc máy, nên Shuttle với `paper` ra K=3; 0,5564 / 0,9057, giống cột P7a. Số bộ khớp không đổi.
+
 Nhận xét:
 
 1. **Bài không nêu khoảng cách dùng cho dữ liệu thực.** Các bộ ghi "cosine" ở mục 2 lấy theo file `TorqueClustering_Run.m` của tác giả (chỉ đọc để biết cấu hình, không chép code). Khoảng cách ảnh hưởng rất lớn: RNA-seq với Euclid ra 84 cụm, CMU-PIE ra 2852 cụm (`all` + paper).

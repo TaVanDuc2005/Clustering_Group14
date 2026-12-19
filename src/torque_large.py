@@ -24,6 +24,13 @@ cây khung có cùng tổng độ dài. Xem docs/C05_du_lieu_lon.md mục 2.
 Quy tắc hòa khi chọn láng giềng giống ``build_tree`` ([mở 3b]): khoảng cách nhỏ nhất,
 rồi cụm có chỉ số nhỏ nhất, rồi cặp (p, q) theo thứ tự từ điển (trong số các cạnh MST).
 
+KẾT QUẢ KHÔNG PHỤ THUỘC MÁY. Hai khoảng cách bằng nhau về toán học thường lệch nhau cỡ 1e-16 khi
+tính bằng số thực, và độ lệch đó khác nhau giữa các máy (Shuttle từng ra K = 7 trên Windows, K = 4 trên
+macOS). Vì vậy mọi phép so sánh ở đây dùng khoảng cách làm tròn theo bước ``_tie_step`` (lớn hơn sai số
+làm tròn nhiều lần); bằng nhau sau khi làm tròn thì coi là hòa và chọn theo chỉ số. MST cũng được chọn theo
+thứ tự (khoảng cách đã làm tròn, chỉ số nhỏ, chỉ số lớn) nên là duy nhất. D và tau vẫn dùng khoảng cách
+chưa làm tròn.
+
 Khoảng cách cosine (``metric="cosine"``): chuẩn hóa mỗi dòng về độ dài 1, khi đó
 d_cos(x, y) = 1 - cos(x, y) = ||x - y||^2 / 2. Đây là hàm tăng của khoảng cách Euclid nên
 MST và láng giềng gần nhất không đổi; chỉ cần đổi độ dài cạnh trước khi tính D (Eq. 4).
@@ -40,6 +47,14 @@ from torque_cut import torque_cut
 
 _QUERY_BLOCK = 2_000_000  # số phần tử (điểm x láng giềng) tối đa của một lượt hỏi lại, để giới hạn RAM
 _MAX_K = 1024  # quá số láng giềng này thì chuyển sang KD-tree trên phần bù của thành phần
+_TIE_STEP = 2.0 ** -36   # khoảng 1,5e-11, nhân với cỡ của dữ liệu
+
+
+def _tie_step(X: np.ndarray) -> float:
+    """Bước làm tròn khoảng cách khi so sánh: ``_TIE_STEP`` nhân lũy thừa của 2 cỡ max|X|."""
+    top = float(np.abs(X).max(initial=0.0))
+    # Làm tròn log2 (không phải lấy trần) để max|X| = 1 hay 0,999... đều cho cùng một bước.
+    return _TIE_STEP * 2.0 ** float(np.round(np.log2(top))) if top > 0 else _TIE_STEP
 
 
 def _check_X(X) -> np.ndarray:
@@ -78,12 +93,36 @@ def _knn(tree: cKDTree, X: np.ndarray, k: int):
     return dist[keep].reshape(n, k), idx[keep].reshape(n, k)
 
 
+def _smallest_tied_neighbor(tree, X, pts, level, comp, kd, ki, step):
+    """Với mỗi điểm p trong ``pts``: chỉ số nhỏ nhất trong các điểm ngoài thành phần của p có khoảng
+    cách (đã làm tròn) bằng ``level``. Trả về n nếu không thấy.
+    """
+    n = X.shape[0]
+    near = ki[pts]
+    tied = (np.rint(kd[pts] / step) == level[:, None]) & (comp[near] != comp[pts][:, None])
+    best = np.where(tied, near, n).min(axis=1)
+    # Danh sách kNN dừng ngay tại mức hòa thì có thể còn thiếu điểm: hỏi lại theo bán kính.
+    rest = np.flatnonzero(np.rint(kd[pts, -1] / step) <= level)
+    if rest.size:
+        radius = (level[rest] + 1) * step
+        sizes = tree.query_ball_point(X[pts[rest]], radius, workers=-1, return_length=True)
+        blocks = np.cumsum(sizes) // _QUERY_BLOCK
+        for block in np.split(np.arange(rest.size), np.flatnonzero(np.diff(blocks)) + 1):
+            found = tree.query_ball_point(X[pts[rest[block]]], radius[block], workers=-1)
+            owner = np.repeat(rest[block], [len(f) for f in found])
+            q = np.concatenate([np.asarray(f, dtype=np.int64) for f in found])
+            dist = np.sqrt(((X[pts[owner]] - X[q]) ** 2).sum(axis=1))
+            ok = (comp[q] != comp[pts[owner]]) & (np.rint(dist / step) == level[owner])
+            np.minimum.at(best, owner[ok], q[ok])
+    return best
+
+
 def mst_knn(X, k: int = 10):
     """MST Euclid chính xác của X bằng Borůvka tăng tốc bằng kNN.
 
     Trả về ``(u, v, w)``: n - 1 cạnh, ``w`` là độ dài Euclid (chưa bình phương).
-    ``k`` chỉ ảnh hưởng tốc độ; khi có khoảng cách bằng nhau thì có thể ra một MST khác
-    cùng tổng độ dài.
+    ``k`` chỉ ảnh hưởng tốc độ. Khi có khoảng cách bằng nhau, MST được chọn theo thứ tự
+    (khoảng cách đã làm tròn, chỉ số nhỏ, chỉ số lớn) nên vẫn là duy nhất.
     """
     X = _check_X(X)
     if k < 1:
@@ -93,6 +132,7 @@ def mst_knn(X, k: int = 10):
         e = np.zeros(0, dtype=np.int64)
         return e, e.copy(), np.zeros(0)
     k = int(min(k, n - 1))
+    step_d = _tie_step(X)
     tree = cKDTree(X)
     kd, ki = _knn(tree, X, k)
     rows = np.arange(n)
@@ -116,7 +156,7 @@ def mst_knn(X, k: int = 10):
         np.minimum.at(best_d, comp[has], cd[has])
 
         # 3) Thành phần thiếu chứng cứ: tìm chính xác cho các điểm chưa có ứng viên.
-        failing = np.flatnonzero(best_d > bound)
+        failing = np.flatnonzero(best_d + step_d >= bound)   # kể cả khi có thể hòa
         if failing.size:
             by_comp = np.argsort(comp, kind="stable")
             starts = np.searchsorted(comp[by_comp], np.arange(n_comp + 1))
@@ -127,8 +167,8 @@ def mst_knn(X, k: int = 10):
             best = best_d[c]
             kk = k
             while pts.size:
-                # Điểm có cận dưới >= best không thể cho cạnh tốt hơn: bỏ qua.
-                alive = lower < best
+                # Điểm có cận dưới > best không thể cho cạnh tốt hơn hoặc hòa: bỏ qua.
+                alive = lower <= best + step_d
                 pts, lower = pts[alive], lower[alive]
                 if not pts.size:
                     break
@@ -143,7 +183,7 @@ def mst_knn(X, k: int = 10):
                 rest_pts, rest_lower = [], []
                 for s in range(0, pts.size, step):
                     block = pts[s:s + step]
-                    block = block[lower[s:s + step] < best]   # best có thể đã giảm ở khối trước
+                    block = block[lower[s:s + step] <= best + step_d]   # best có thể đã giảm ở khối trước
                     if not block.size:
                         continue
                     dd, jj = tree.query(X[block], k=kk)
@@ -160,11 +200,18 @@ def mst_knn(X, k: int = 10):
                     break
                 pts, lower = np.concatenate(rest_pts), np.concatenate(rest_lower)
 
-        # 4) Cạnh nhỏ nhất của mỗi thành phần; hòa: cặp (min, max) nhỏ nhất theo thứ tự từ điển.
+        # 4) Cạnh nhỏ nhất của mỗi thành phần theo khoảng cách đã làm tròn; hòa: cặp (min, max)
+        #    nhỏ nhất theo thứ tự từ điển.
+        level = np.full(n, np.inf)
         valid = cq >= 0
-        p, q, d, c = rows[valid], cq[valid], cd[valid], comp[valid]
+        level[valid] = np.rint(cd[valid] / step_d)
+        best_level = np.full(n_comp, np.inf)
+        np.minimum.at(best_level, comp[valid], level[valid])
+        p = np.flatnonzero(valid & (level == best_level[comp]))
+        q = np.minimum(_smallest_tied_neighbor(tree, X, p, level[p], comp, kd, ki, step_d), cq[p])
+        d, lev, c = np.sqrt(((X[p] - X[q]) ** 2).sum(axis=1)), level[p], comp[p]
         lo, hi = np.minimum(p, q), np.maximum(p, q)
-        order = np.lexsort((hi, lo, d, c))
+        order = np.lexsort((hi, lo, c))
         _, first_of = np.unique(c[order], return_index=True)
         pick = order[first_of]
 
@@ -177,7 +224,7 @@ def mst_knn(X, k: int = 10):
                 a = parent[a]
             return a
 
-        for t in pick[np.lexsort((hi[pick], lo[pick], d[pick]))]:
+        for t in pick[np.lexsort((hi[pick], lo[pick], lev[pick]))]:
             a, b = find(comp[p[t]]), find(comp[q[t]])
             if a != b:
                 parent[a] = b
@@ -199,8 +246,7 @@ def build_tree_large(
     X : array (n, d)
         Dữ liệu.
     k : int
-        Số láng giềng dùng để tăng tốc Borůvka (không đổi kết quả nếu không có khoảng cách
-        bằng nhau).
+        Số láng giềng dùng để tăng tốc Borůvka (không đổi kết quả).
     mass_rule : bool
         Như ``build_tree``: False bỏ điều kiện khối lượng Eq. (1) (ablation T05).
     metric : "euclidean" | "cosine"
@@ -214,12 +260,14 @@ def build_tree_large(
     if metric == "cosine":
         X = _unit_rows(X)
     tu, tv, tw = mst_knn(X, k=k)
+    level = np.rint(tw / _tie_step(X))      # dùng để so sánh; khoảng cách thật chỉ dùng cho D
     if metric == "cosine":
         tw = tw ** 2 / 2                    # độ dài Euclid giữa hai vector đơn vị -> d_cos
     # Mỗi cạnh MST xét theo cả hai chiều: (cụm của p) -> (cụm của q).
     P = np.concatenate([tu, tv])
     Q = np.concatenate([tv, tu])
     Wd = np.concatenate([tw, tw])
+    level = np.concatenate([level, level])
 
     src, dst, M, D, layer, ms, md = [], [], [], [], [], [], []
     n_clusters, labels = n, np.arange(n)
@@ -230,9 +278,9 @@ def build_tree_large(
         mass = np.bincount(labels, minlength=n_clusters)
         li, lj = labels[P], labels[Q]
         cross = li != lj
-        ci, cj, p, q, w = li[cross], lj[cross], P[cross], Q[cross], Wd[cross]
+        ci, cj, p, q, w, lev = li[cross], lj[cross], P[cross], Q[cross], Wd[cross], level[cross]
         # Láng giềng gần nhất của mỗi cụm: d nhỏ nhất, rồi cụm j nhỏ nhất, rồi (p, q) nhỏ nhất.
-        order = np.lexsort((q, p, cj, w, ci))
+        order = np.lexsort((q, p, cj, lev, ci))
         _, first = np.unique(ci[order], return_index=True)
         sel = order[first]                      # một dòng cho mỗi cụm i, theo i tăng dần
         i, j = ci[sel], cj[sel]

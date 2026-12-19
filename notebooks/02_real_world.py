@@ -248,8 +248,8 @@ def _(mo):
     - **Zoo:** đúng số cụm, ACC kém đúng 1 mẫu (92/101 so với 93/101).
     - **Haberman:** ra 95 cụm thay vì 3, nên ACC rất thấp. NMI lại cao hơn bài, nhưng đó **không** phải là tốt hơn: NMI dễ
       tăng khi chia thành nhiều cụm nhỏ, còn ARI chỉ 0,0013, tức gần như gán ngẫu nhiên.
-    - **Shuttle:** ra 7 cụm thay vì 4. Số cụm trùng với số lớp thật, nhưng NMI và ACC đều thấp hơn bài. Kết quả bộ này phụ thuộc
-      thứ tự dòng, xem mục 5.
+    - **Shuttle:** ra 3 cụm thay vì 4. ACC gần bằng bài, NMI thấp hơn. Kết quả bộ này phụ thuộc cách chọn khi có các
+      khoảng cách bằng nhau, xem mục 5.
 
     Phân tích nguyên nhân nằm ở T04.
     """)
@@ -489,8 +489,12 @@ def _(ROOT, SHUTTLE_PERMUTATIONS, csv, fmt, markdown_table, permutations):
 def _(mo):
     mo.md(r"""
     - 7 bộ còn lại cho cùng phân cụm ở mọi lần đảo, nên sai lệch ở Haberman và Zoo không do thứ tự dòng.
-    - Shuttle có nhiều khoảng cách bằng nhau nên kết quả đổi giữa K = 3 và K = 7. **Không lần nào ra đúng số của bài**
-      (K = 4; NMI 0,6389; ACC 0,9063). Báo cáo cần ghi khoảng dao động này bên cạnh số ở mục 3.
+    - Shuttle có nhiều khoảng cách bằng nhau nên kết quả đổi giữa K = 3 và K = 7; không lần nào trong bảng ra K = 4 như bài.
+    - Bản code trước PR #16 để sai số làm tròn của từng máy quyết định khi hòa. Khi đó, cùng thứ tự dòng gốc, Windows ra K = 7
+      còn macOS ra K = 4, **đúng số của bài** (NMI 0,6389; ACC 0,9063). Bản hiện tại không còn phụ thuộc sai số làm tròn
+      (`docs/C05_du_lieu_lon.md` mục 6).
+    - Vậy số của bài có thể chỉ là một trong các kết quả do cách chọn khi hòa. Báo cáo cần ghi khoảng dao động này bên cạnh
+      số ở mục 3.
     """)
     return
 
