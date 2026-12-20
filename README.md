@@ -148,7 +148,7 @@ Một dòng được tính là **khớp** khi K, NMI và ACC trùng với bài b
 
 ### 3.2. Ba trường hợp sai lệch (chi tiết ở [`docs/T04_analysis.md`](docs/T04_analysis.md))
 
-- **Haberman:** nhóm thu 95 cụm thay vì 3, ARI ≈ 0.001. Đây là phân mảnh quá mức sau bước cắt cây. Trong [`results/policy_comparison.csv`](results/policy_comparison.csv), hai chính sách cắt thay thế `p7a` và `p7b` đưa K về 2 (đúng số lớp thật), cho thấy sai lệch nằm ở quy tắc chọn ngưỡng cắt chứ không ở bước dựng cây.
+- **Haberman:** Nhóm thu 95 cụm thay vì 3. Khi cho trước K=3, cùng cây gộp đó cho NMI 0,0847 và ACC 0,7549, đúng bằng số của bài. Vậy cây gộp đúng, sai lệch nằm ở bước chọn số cạnh cắt.
 - **Shuttle:** nhóm K=3, bài K=4. ACC gần như bằng nhau (0.9057 so với 0.9063) nhưng NMI thấp hơn. Kết quả phụ thuộc thứ tự dòng khi có nhiều khoảng cách bằng nhau (tie-breaking), xem [`results/02_shuttle_permutations.csv`](results/02_shuttle_permutations.csv).
 - **Zoo:** đúng K=6 nhưng ACC thấp hơn 0.01. Đúng số cụm không đảm bảo phân hoạch trùng khớp.
 
@@ -166,7 +166,7 @@ Nguồn: [`results/03_ablation.csv`](results/03_ablation.csv).
 | Multi-objective 3 | chính sách cắt p7a / p7b | 6 | 4 | 0.920 | 0.835 |
 | FLAME | mọi biến thể | 2 | 2 | 1.000 | 1.000 |
 
-Nhận xét: quy tắc mass là thành phần quan trọng trên dữ liệu mất cân bằng và có nhiễu (bỏ đi làm K lệch 3→8 và 5→3), nhưng không ảnh hưởng trên FLAME. Chính sách cắt thay thế sửa được Haberman nhưng làm xấu Multi-objective 3, tức không có chính sách nào thắng trên mọi dataset.
+Nhận xét: Trên bộ dữ liệu Haberman, P7a/P7b cho thấy sự cải thiện khi áp dụng với cấu hình `layer>=1`: số cụm giảm từ K=3 xuống K=2, NMI tăng từ 0,0847 lên 0,0909 và ACC tăng từ 0,7549 lên 0,7680. Tuy nhiên, khi sử dụng cấu hình `all`, kết quả vẫn giữ nguyên K=3, NMI=0,0847 và ACC=0,7549. Do đó, P7a/P7b có cải thiện trong một cấu hình cụ thể, nhưng chưa đủ cơ sở để kết luận rằng chúng đã khắc phục hoàn toàn vấn đề tái tạo kết quả trên Haberman.
 
 ### 3.4. Dataset mới: Iris
 
