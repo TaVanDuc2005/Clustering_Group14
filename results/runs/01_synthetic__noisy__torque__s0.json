@@ -1,0 +1,46 @@
+{
+  "name": "01_synthetic__noisy__torque__s0",
+  "config": {
+    "notebook": "01_synthetic",
+    "dataset": "noisy",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    },
+    "data_sha256": "2443593ffc96371f84dfbb265d9ee13efbecb2d8ea512b0f892d465dd33c8bdc",
+    "n": 4000,
+    "d": 2
+  },
+  "summary": {
+    "int/silhouette": 0.4810787094557938,
+    "int/dbi": 0.6840170877398124,
+    "int/ch": 3349.249370550939,
+    "n_clusters_pred": 5,
+    "n_clusters_true": 5,
+    "noise_fraction": 0.154,
+    "runtime_sec": 2.9625879999948665
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.4810787094557938,
+      "int/dbi": 0.6840170877398124,
+      "int/ch": 3349.249370550939,
+      "n_clusters_pred": 5,
+      "n_clusters_true": 5,
+      "noise_fraction": 0.154,
+      "runtime_sec": 2.9625879999948665
+    }
+  ],
+  "tables": {}
+}

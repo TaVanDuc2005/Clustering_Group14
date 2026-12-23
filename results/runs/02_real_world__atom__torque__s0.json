@@ -1,0 +1,52 @@
+{
+  "name": "02_real_world__atom__torque__s0",
+  "config": {
+    "notebook": "02_real_world",
+    "dataset": "atom",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    },
+    "data_sha256": "a3fddceace2446c943a090c6460c177ffad08f0192dba9affaa0f643d9210367",
+    "n": 800,
+    "d": 3
+  },
+  "summary": {
+    "int/silhouette": 0.31149299320489116,
+    "int/dbi": 20.19803520376586,
+    "int/ch": 1.1598238231783669,
+    "ext/acc": 1.0,
+    "ext/nmi": 1.0,
+    "ext/ari": 1.0,
+    "n_clusters_pred": 2,
+    "n_clusters_true": 2,
+    "noise_fraction": 0.3725,
+    "runtime_sec": 0.0698497999983374
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.31149299320489116,
+      "int/dbi": 20.19803520376586,
+      "int/ch": 1.1598238231783669,
+      "ext/acc": 1.0,
+      "ext/nmi": 1.0,
+      "ext/ari": 1.0,
+      "n_clusters_pred": 2,
+      "n_clusters_true": 2,
+      "noise_fraction": 0.3725,
+      "runtime_sec": 0.0698497999983374
+    }
+  ],
+  "tables": {}
+}

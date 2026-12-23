@@ -1,0 +1,48 @@
+{
+  "name": "03_ablation__unbalanced__p7a__s0",
+  "config": {
+    "notebook": "03_ablation",
+    "dataset": "unbalanced",
+    "method": "p7a",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "mass_rule": true,
+      "cut_policy": "p7a",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    }
+  },
+  "summary": {
+    "int/silhouette": 0.4160531263753869,
+    "int/dbi": 0.5255136530818493,
+    "int/ch": 840.150027370152,
+    "ext/acc": 1.0,
+    "ext/nmi": 1.0,
+    "ext/ari": 1.0,
+    "n_clusters_pred": 3,
+    "n_clusters_true": 3,
+    "noise_fraction": 0.4095
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.4160531263753869,
+      "int/dbi": 0.5255136530818493,
+      "int/ch": 840.150027370152,
+      "ext/acc": 1.0,
+      "ext/nmi": 1.0,
+      "ext/ari": 1.0,
+      "n_clusters_pred": 3,
+      "n_clusters_true": 3,
+      "noise_fraction": 0.4095
+    }
+  ],
+  "tables": {}
+}

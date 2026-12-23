@@ -1,0 +1,52 @@
+{
+  "name": "01_synthetic__spectral_path__torque__s0",
+  "config": {
+    "notebook": "01_synthetic",
+    "dataset": "spectral_path",
+    "method": "torque",
+    "seed": 0,
+    "params": {
+      "candidate": "layer>=1",
+      "cut_policy": "paper",
+      "metric": "euclidean"
+    },
+    "git_commit": "df756aa",
+    "env": {
+      "python": "3.14.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "sklearn": "1.10.0"
+    },
+    "data_sha256": "96a971495c5c0b4f772e449587f932f2b94af67b2ddd660c080b15d2e4218820",
+    "n": 312,
+    "d": 2
+  },
+  "summary": {
+    "int/silhouette": 0.0013442973442779936,
+    "int/dbi": 5.882022552277643,
+    "int/ch": 5.797852185441633,
+    "ext/acc": 1.0,
+    "ext/nmi": 1.0,
+    "ext/ari": 1.0,
+    "n_clusters_pred": 3,
+    "n_clusters_true": 3,
+    "noise_fraction": 0.20833333333333334,
+    "runtime_sec": 0.014511099994706456
+  },
+  "history": [
+    {
+      "step": null,
+      "int/silhouette": 0.0013442973442779936,
+      "int/dbi": 5.882022552277643,
+      "int/ch": 5.797852185441633,
+      "ext/acc": 1.0,
+      "ext/nmi": 1.0,
+      "ext/ari": 1.0,
+      "n_clusters_pred": 3,
+      "n_clusters_true": 3,
+      "noise_fraction": 0.20833333333333334,
+      "runtime_sec": 0.014511099994706456
+    }
+  ],
+  "tables": {}
+}
