@@ -73,10 +73,8 @@ Tên viết tắt: **Đức** = Tạ Văn Đức, **Hy** = Nguyễn Khang Hy, **
 | T08 | Đăng notebook và lập bảng notebook ↔ nền tảng ↔ W&B | Hy | Đức | Bảng ở [mục 2.2](#22-bảng-ánh-xạ-notebook--colab--wb) |
 | T09 | Decision graph, TGap, các tầng gộp | Thành | Đức | [`figures/t09_*.png`](figures/), [`scripts/make_t09_figures.py`](scripts/make_t09_figures.py) |
 | R01 | Khung báo cáo IEEE trên Overleaf | Hy | Thành | Project Overleaf của nhóm |
-| R02 | Mục 2 – Introduction | Thành | Hy | [`docs/sections.md`](docs/sections.md) |
 | R03 | Mục 3.1–3.3 – Method | Đức | Hy | Overleaf |
 | R04 | Mục 3.4–3.5 – Phần tự động + độ phức tạp | Hy | Đức | Overleaf |
-| R05 | Mục 4.1–4.2 – Điểm mạnh, giả định | Thành | Hy | [`docs/sections.md`](docs/sections.md) |
 | R06 | Mục 4.3–4.4 – Hạn chế, hướng phát triển | Hy | Đức | Overleaf |
 | R07 | Mục 5.1–5.2 – Tái hiện và sai lệch | Thành | Đức | Overleaf |
 | R08 | Mục 5.3–5.4 – Ablation và dataset mới | Hy | Đức | Overleaf |
@@ -166,8 +164,7 @@ Nguồn: [`results/03_ablation.csv`](results/03_ablation.csv).
 | Multi-objective 3 | chính sách cắt p7a / p7b | 6 | 4 | 0.920 | 0.835 |
 | FLAME | mọi biến thể | 2 | 2 | 1.000 | 1.000 |
 
-Nhận xét: Trên bộ dữ liệu Haberman, P7a/P7b cho thấy sự cải thiện khi áp dụng với cấu hình `layer>=1`: số cụm giảm từ K=3 xuống K=2, NMI tăng từ 0,0847 lên 0,0909 và ACC tăng từ 0,7549 lên 0,7680. Tuy nhiên, khi sử dụng cấu hình `all`, kết quả vẫn giữ nguyên K=3, NMI=0,0847 và ACC=0,7549. Do đó, P7a/P7b có cải thiện trong một cấu hình cụ thể, nhưng chưa đủ cơ sở để kết luận rằng chúng đã khắc phục hoàn toàn vấn đề tái tạo kết quả trên Haberman.
-
+Nhận xét: Bỏ quy tắc khối lượng làm K lệch từ 3 thành 8 trên Unbalanced và từ 5 thành 3 trên Noisy, nhưng không đổi kết quả trên FLAME. P7a/P7b làm Multi-objective 3 giảm từ 6 xuống 4 cụm. Trên Haberman, P7a/P7b với layer>=1 đưa K từ 95 về 2, còn với all cho K=3, đúng bằng số của bài. Không có chính sách nào tốt nhất trên mọi bộ.
 ### 3.4. Dataset mới: Iris
 
 Nguồn: [`results/04_new_dataset.csv`](results/04_new_dataset.csv).
@@ -206,8 +203,7 @@ Clustering_Group14/
 │   ├── P01…P05, complexity.md # Tài liệu Phần A
 │   ├── C05_du_lieu_lon.md, C06_doi_chieu.md
 │   ├── T04_analysis.md        # Phân tích sai lệch
-│   ├── sections.md            # Bản nháp mục báo cáo
-│   └── minh_chung.png, tong_hop.pdf
+│   └── minh_chung.png
 ├── figures/                   # Pipeline, decision graph, TGap, các tầng gộp, hình kết quả
 ├── notebooks/                 # Marimo (.py) và bản xuất Jupyter (.ipynb) cho Colab
 │   ├── 01_synthetic.py / .ipynb
